@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>成长时间轴 · Career OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --primary:#0F766E; --primary-hover:#0D6B63; --primary-50:#F0FDFA; --primary-100:#CCFBF1;
+  --gray-50:#F8FAFC; --gray-100:#F1F5F9; --gray-200:#E2E8F0; --gray-300:#CBD5E1;
+  --gray-400:#94A3B8; --gray-500:#64748B; --gray-600:#475569; --gray-900:#0F172A;
+  --radius-lg:16px; --radius-md:12px; --radius-sm:10px;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{max-width:var(--cos-w,430px);min-height:100vh;margin:0 auto;background:var(--gray-50);position:relative;padding-bottom:48px}
+.top-nav{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;padding:0 16px;background:rgba(248,250,252,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(226,232,240,.6)}
+.nav-back{display:flex;align-items:center;gap:5px;border:none;background:none;font-family:inherit;font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-500);cursor:pointer;padding:4px 0}
+.nav-back svg{width:18px;height:18px}
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(15px * var(--cos-fs,1));font-weight:600}
+.nav-add{position:absolute;right:16px;border:none;background:var(--primary);color:#fff;font-family:inherit;font-size:calc(13px * var(--cos-fs,1));font-weight:600;border-radius:9px;padding:7px 11px;display:flex;align-items:center;gap:4px;cursor:pointer;box-shadow:0 3px 10px rgba(15,118,110,.24)}
+.nav-add svg{width:14px;height:14px}
+.page{padding:16px 16px 0}
+.hero{background:linear-gradient(145deg,#0F766E,#115E59);border-radius:18px;padding:18px 17px;color:#fff;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,118,110,.2);position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;width:170px;height:170px;right:-70px;top:-90px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero-kicker{font-size:calc(11px * var(--cos-fs,1));letter-spacing:.14em;font-weight:700;color:rgba(255,255,255,.66);margin-bottom:6px}
+.hero h1{font-size:calc(18px * var(--cos-fs,1));line-height:1.35;margin-bottom:5px}
+.hero p{font-size:calc(12px * var(--cos-fs,1));line-height:1.7;color:rgba(255,255,255,.76);max-width:300px}
+.hero-stats{display:flex;gap:20px;margin-top:14px;position:relative;z-index:1}
+.hero-stat b{font-size:calc(20px * var(--cos-fs,1));font-weight:800;display:block;line-height:1.1}
+.hero-stat span{font-size:calc(11px * var(--cos-fs,1));color:rgba(255,255,255,.65)}
+.summary-card{background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-lg);padding:15px 15px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.summary-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.summary-title{font-size:calc(13px * var(--cos-fs,1));font-weight:700;display:flex;align-items:center;gap:6px}
+.summary-title svg{width:15px;height:15px;color:var(--primary)}
+.summary-tag{font-size:calc(10px * var(--cos-fs,1));color:var(--primary);background:var(--primary-50);padding:3px 7px;border-radius:6px}
+.summary-text{font-size:calc(12px * var(--cos-fs,1));line-height:1.8;color:var(--gray-600);white-space:pre-wrap;word-break:break-word}
+.summary-note{margin-top:9px;padding-top:9px;border-top:1px dashed var(--gray-200);font-size:calc(11px * var(--cos-fs,1));line-height:1.65;color:var(--gray-400)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border:1px solid var(--gray-200);background:#fff;color:var(--gray-500);border-radius:999px;padding:7px 12px;font-size:calc(12px * var(--cos-fs,1));font-family:inherit;cursor:pointer;transition:.18s}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.timeline{position:relative;padding-left:18px}
+.timeline:before{content:'';position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--gray-200)}
+.month{font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-400);margin:12px 0 8px -18px;padding-left:0;letter-spacing:.03em}
+.month:first-child{margin-top:0}
+.ev{position:relative;background:#fff;border:1px solid var(--gray-100);border-radius:14px;padding:13px 13px 12px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.ev:before{content:'';position:absolute;left:-18px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--dot,#0F766E);border:2px solid var(--gray-50);box-shadow:0 0 0 1px var(--dot,#0F766E)}
+.ev-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.ev-type{font-size:calc(10px * var(--cos-fs,1));font-weight:700;padding:3px 7px;border-radius:6px;color:var(--tc,#0F766E);background:var(--tb,#F0FDFA)}
+.ev-date{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400)}
+.ev-star{margin-left:auto;font-size:calc(10px * var(--cos-fs,1));font-weight:700;color:#B45309;background:#FEF3C7;border-radius:5px;padding:2px 5px}
+.ev-title{font-size:calc(14px * var(--cos-fs,1));font-weight:650;line-height:1.5;color:var(--gray-900);word-break:break-word}
+.ev-sum{font-size:calc(12px * var(--cos-fs,1));line-height:1.7;color:var(--gray-500);margin-top:4px;word-break:break-word}
+.ev-bottom{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid var(--gray-100)}
+.ev-src{font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400)}
+.ev-acts{margin-left:auto;display:flex;gap:4px}
+.ev-btn{border:none;background:transparent;color:var(--gray-400);font-family:inherit;font-size:calc(11px * var(--cos-fs,1));padding:3px 5px;cursor:pointer;border-radius:5px}
+.ev-btn:active{background:var(--gray-100);color:var(--gray-600)}
+.ev-btn.del:active{color:#E11D48;background:#FFE4E6}
+.empty{background:#fff;border:1px dashed var(--gray-200);border-radius:var(--radius-lg);padding:34px 18px;text-align:center;color:var(--gray-400);font-size:calc(13px * var(--cos-fs,1));line-height:1.8}
+.empty strong{display:block;color:var(--gray-600);font-size:calc(14px * var(--cos-fs,1));margin-bottom:5px}
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.4);display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.sheet{width:100%;max-width:var(--cos-w,430px);background:#fff;border-radius:20px 20px 0 0;padding:18px 17px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease both}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700}
+.sheet-close{border:none;background:var(--gray-100);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray-500)}
+.sheet-close svg{width:15px;height:15px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:calc(11px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--gray-200);border-radius:10px;background:var(--gray-50);padding:10px 11px;font-family:inherit;font-size:calc(13px * var(--cos-fs,1));color:var(--gray-900);outline:none}
+.field textarea{min-height:74px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);background:#fff}
+.checks{display:flex;align-items:center;gap:7px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);margin:2px 0 14px}
+.checks input{width:16px;height:16px;accent-color:var(--primary)}
+.sheet-save{width:100%;border:none;border-radius:11px;background:linear-gradient(145deg,var(--primary),var(--primary-hover));color:#fff;font-family:inherit;font-size:calc(14px * var(--cos-fs,1));font-weight:700;padding:12px;cursor:pointer;box-shadow:0 4px 14px rgba(15,118,110,.22)}
+.sheet-save:active{transform:scale(.985)}
+.confirm{width:calc(100% - 40px);max-width:330px;background:#fff;border-radius:15px;padding:18px;margin:auto;align-self:center}
+.confirm-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700;margin-bottom:7px}
+.confirm-desc{font-size:calc(13px * var(--cos-fs,1));line-height:1.7;color:var(--gray-500);margin-bottom:16px}
+.confirm-acts{display:flex;gap:9px}
+.confirm-acts button{flex:1;border-radius:10px;padding:10px;font-family:inherit;font-size:calc(13px * var(--cos-fs,1));font-weight:600;cursor:pointer;border:1px solid var(--gray-200);background:#fff;color:var(--gray-600)}
+.confirm-acts button.danger{background:#E11D48;border-color:#E11D48;color:#fff}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);background:rgba(15,23,42,.88);color:#fff;font-size:calc(13px * var(--cos-fs,1));padding:9px 14px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:99999;width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app">
+  <div class="top-nav">
+    <button class="nav-back" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>返回</button>
+    <div class="nav-title">成长时间轴</div>
+    <button class="nav-add" onclick="openEditor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>记录</button>
+  </div>
+
+  <div class="page">
+    <div class="hero">
+      <div class="hero-kicker">CAREER GROWTH</div>
+      <h1>你正在变强的证据</h1>
+      <p>简历、作品集、技能、证书和经历的变化会被自动记录；你也可以补一条只属于自己的里程碑。</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b id="statTotal">0</b><span>全部记录</span></div>
+        <div class="hero-stat"><b id="statRecent">0</b><span>近 30 天</span></div>
+        <div class="hero-stat"><b id="statMilestone">0</b><span>里程碑</span></div>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-head"><div class="summary-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>阶段概览</div><span class="summary-tag">最近 30 天</span></div>
+      <div class="summary-text" id="summaryText">还没有记录。先上传一份简历，或记录你的第一个小目标。</div>
+      <div class="summary-note">AI 对话默认只读这段摘要和最近 8 条记录；当你问到简历、作品集、技能等具体问题时，才会追加对应模块的近期事件，不读取完整文件原文。AI 不会自动改简历、作品集或私自新增记录，所有修改由你确认。</div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</div>
+
+<div class="overlay" id="editorOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><div class="sheet-title" id="editorTitle">记录一条成长</div><button class="sheet-close" onclick="closeEditor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button></div>
+    <div class="field"><label>类型</label><select id="evType">
+      <option value="note">手动记录</option>
+      <option value="goal">职业目标</option>
+      <option value="resume">简历</option>
+      <option value="portfolio">作品集</option>
+      <option value="skill">技能</option>
+      <option value="cert">证书</option>
+      <option value="experience">经历</option>
+      <option value="job">求职</option>
+      <option value="task">今日任务</option>
+      <option value="assessment">职业测评</option>
+    </select></div>
+    <div class="field"><label>发生了什么</label><input id="evTitle" maxlength="80" placeholder="如：完成第一个作品集项目"></div>
+    <div class="field"><label>补充说明（可选）</label><textarea id="evSummary" maxlength="200" placeholder="一句话记下结果、收获或证据"></textarea></div>
+    <div class="field"><label>时间</label><input id="evDate" type="datetime-local"></div>
+    <label class="checks"><input id="evMilestone" type="checkbox">标记为里程碑</label>
+    <button class="sheet-save" onclick="saveEvent()">保存记录</button>
+  </div>
+</div>
+
+<div class="overlay" id="confirmOverlay">
+  <div class="confirm">
+    <div class="confirm-title">删除这条记录？</div>
+    <div class="confirm-desc" id="confirmDesc">删除后不会影响简历、作品集等原始数据，只是从时间轴移除。</div>
+    <div class="confirm-acts"><button onclick="closeConfirm()">取消</button><button class="danger" onclick="doDelete()">删除</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="growth-events.js"></script>
+<script>
+var filterType='all';
+var editId='';
+var deleteId='';
+var TYPE_ICON={
+  assessment:'测', goal:'标', resume:'历', portfolio:'作', skill:'技', cert:'证', experience:'经', job:'求', task:'任', myth:'核', note:'记'
+};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1800);}
+function goBack(){if(history.length>1)history.back();else location.href='index.html';}
+function localInput(ts){
+  var d=new Date(ts||Date.now());
+  var p=function(n){return n<10?'0'+n:''+n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function monthLabel(ts){
+  var d=new Date(ts);
+  return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月';
+}
+function render(){
+  var all=CareerGrowth.list();
+  var summary=CareerGrowth.summary(30);
+  document.getElementById('statTotal').textContent=all.length;
+  document.getElementById('statRecent').textContent=summary.recentCount;
+  document.getElementById('statMilestone').textContent=all.filter(function(e){return e.milestone;}).length;
+  document.getElementById('summaryText').textContent=summary.total?summary.text:'还没有记录。先上传一份简历，或记录你的第一个小目标。';
+
+  var types=[]; all.forEach(function(e){if(types.indexOf(e.type)===-1)types.push(e.type);});
+  var chips=['all'].concat(types);
+  document.getElementById('chips').innerHTML=chips.map(function(t){
+    return '<button class="chip'+(filterType===t?' active':'')+'" data-type="'+t+'" onclick="setFilter(\''+t+'\')">'+(t==='all'?'全部':esc(CareerGrowth.typeLabel(t)))+'</button>';
+  }).join('');
+
+  var list=all.filter(function(e){return filterType==='all'||e.type===filterType;});
+  var timeline=document.getElementById('timeline');
+  if(!list.length){
+    timeline.innerHTML='<div class="empty"><strong>还没有记录</strong>'+(filterType==='all'?'上传简历、添加作品集或记录一个小目标后，这里会自动出现。':'这个分类下还没有记录。')+'</div>';
+    return;
+  }
+  var lastMonth='';
+  timeline.innerHTML=list.map(function(e){
+    var meta=CareerGrowth.typeMeta(e.type);
+    var m=monthLabel(e.date);
+    var month=m!==lastMonth?'<div class="month">'+esc(m)+'</div>':'';
+    lastMonth=m;
+    return month+'<div class="ev" style="--dot:'+meta.color+';--tc:'+meta.color+';--tb:'+meta.bg+'">'
+      +'<div class="ev-top"><span class="ev-type">'+esc(TYPE_ICON[e.type]||'记')+' · '+esc(CareerGrowth.typeLabel(e.type))+'</span><span class="ev-date">'+esc(CareerGrowth.fmtDate(e.date))+'</span>'+(e.milestone?'<span class="ev-star">里程碑</span>':'')+'</div>'
+      +'<div class="ev-title">'+esc(e.title)+'</div>'
+      +(e.summary?'<div class="ev-sum">'+esc(e.summary)+'</div>':'')
+      +'<div class="ev-bottom"><span class="ev-src">'+(e.source==='manual'?'手动记录':'自动记录')+'</span><div class="ev-acts"><button class="ev-btn" onclick="openEditor(\''+e.id+'\')">编辑</button><button class="ev-btn del" onclick="askDelete(\''+e.id+'\')">删除</button></div></div>'
+      +'</div>';
+  }).join('');
+}
+function setFilter(t){filterType=t;render();}
+function openEditor(id){
+  editId=id||'';
+  document.getElementById('editorTitle').textContent=editId?'编辑记录':'记录一条成长';
+  var e=editId?CareerGrowth.list().find(function(x){return x.id===editId;}):null;
+  document.getElementById('evType').value=e?e.type:'note';
+  document.getElementById('evTitle').value=e?e.title:'';
+  document.getElementById('evSummary').value=e?e.summary:'';
+  document.getElementById('evDate').value=localInput(e?e.date:Date.now());
+  document.getElementById('evMilestone').checked=!!(e&&e.milestone);
+  document.getElementById('editorOverlay').classList.add('open');
+  setTimeout(function(){document.getElementById('evTitle').focus();},150);
+}
+function closeEditor(){document.getElementById('editorOverlay').classList.remove('open');}
+function saveEvent(){
+  var title=document.getElementById('evTitle').value.trim();
+  if(!title){toast('先写一句发生了什么');return;}
+  var payload={
+    type:document.getElementById('evType').value,
+    title:title,
+    summary:document.getElementById('evSummary').value.trim(),
+    date:new Date(document.getElementById('evDate').value||Date.now()).getTime(),
+    milestone:document.getElementById('evMilestone').checked
+  };
+  if(editId) CareerGrowth.update(editId,payload);
+  else CareerGrowth.add(Object.assign({source:'manual'},payload));
+  closeEditor();render();toast(editId?'已更新':'已记录');
+}
+function askDelete(id){
+  deleteId=id;
+  var e=CareerGrowth.list().find(function(x){return x.id===id;});
+  document.getElementById('confirmDesc').textContent=e?('「'+e.title+'」会从时间轴移除，不影响原始数据。'):'删除后不会影响原始数据。';
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');deleteId='';}
+function doDelete(){if(deleteId){CareerGrowth.remove(deleteId);}closeConfirm();render();toast('已删除');}
+document.getElementById('editorOverlay').addEventListener('click',function(e){if(e.target===this)closeEditor();});
+document.getElementById('confirmOverlay').addEventListener('click',function(e){if(e.target===this)closeConfirm();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeEditor();closeConfirm();}});
+window.addEventListener('careeros:growth',render);
+try{ localStorage.setItem('cos_mainline_timeline_seen','1'); }catch(e){}
+render();
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>
+

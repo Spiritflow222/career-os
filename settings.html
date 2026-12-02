@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+    <meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Career OS · 设置</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+/* ============================================================
+   global.css | Career OS — 全局公共样式
+   所有页面共用，页面独有样式写在各自style内
+   ============================================================ */
+
+/* ── CSS 变量（全量超集） ── */
+:root {
+    --primary: #0F766E; --primary-hover: #0D6B63; --primary-light: #14B8A6;
+    --primary-50: #F0FDFA; --primary-100: #CCFBF1; --primary-200: #99F6E4;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1; --gray-400: #94A3B8; --gray-500: #64748B;
+    --gray-600: #475569; --gray-900: #0F172A;
+    --accent: #F59E0B; --accent-light: #FEF3C7;
+    --indigo: #6366F1; --indigo-light: #EEF2FF;
+    --rose: #F43F5E; --rose-light: #FFF1F2;
+    --violet: #8B5CF6; --violet-light: #F5F3FF;
+    --sky: #0EA5E9; --sky-light: #E0F2FE;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.04), 0 1px 4px rgba(0,0,0,0.02);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+    --radius-sm: 12px; --radius-md: 16px; --radius-lg: 22px; --radius-xl: 28px;
+    --nav-h: 56px; --tab-h: 60px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Reset ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* ── Body ── */
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── App 容器 ── */
+.app{max-width:var(--cos-w,430px);margin:0 auto;min-height:100vh;background:var(--gray-50);position:relative}
+
+/* ── 顶部导航栏（基础） ── */
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(248,250,252,0.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+
+/* ── 品牌标识（首页 / 设置页） ── */
+.nav-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:calc(17px * var(--cos-fs,1));color:var(--gray-900);letter-spacing:-0.03em}
+.nav-brand-icon{width:30px;height:30px;background:#fff;border:1px solid var(--primary-100);box-shadow:0 2px 8px rgba(15,118,110,.10);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(13px * var(--cos-fs,1));font-weight:800}
+
+/* ── AI 按钮（首页 / 设置页） ── */
+.nav-ai-btn{display:flex;align-items:center;gap:5px;padding:7px 13px 7px 10px;background:var(--gray-900);color:#fff;border:none;border-radius:100px;font-size:calc(12px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;position:relative;overflow:hidden;transition:all .2s}
+.nav-ai-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-100%);animation:shimmer 3s ease-in-out infinite}
+.nav-ai-btn:active{transform:scale(.95)}
+.nav-ai-btn svg{width:14px;height:14px;flex-shrink:0}
+
+/* ── 返回按钮（测评 / AI分析页） ── */
+.nav-back{display:flex;align-items:center;gap:6px;font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-500);background:none;border:none;font-family:inherit;cursor:pointer;transition:color .2s;padding:4px 0}
+.nav-back:active{color:var(--gray-900)}
+.nav-back svg{width:18px;height:18px}
+
+/* ── 居中标题（测评 / AI分析页） ── */
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(15px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);letter-spacing:-.01em}
+
+/* ── 步骤文字 ── */
+.nav-step{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);font-weight:500}
+
+/* ── Screen 容器（测评 / AI分析页） ── */
+.screen{display:none;padding:20px;padding-bottom:80px;flex-direction:column}
+.screen.active{display:flex;animation:screenIn .4s cubic-bezier(.22,1,.36,1) both}
+
+/* ── 主按钮 ── */
+.btn-primary{width:100%;padding:13px 24px;background:linear-gradient(145deg,var(--primary),var(--primary-hover));color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.25);transition:all .2s}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{background:var(--gray-300);box-shadow:none;cursor:default}
+
+/* ── 描边按钮 ── */
+.btn-outline{width:100%;padding:13px 24px;background:transparent;color:var(--primary);border:1.5px solid var(--primary);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-outline:active{background:var(--primary-50);transform:scale(.98)}
+
+/* ── 底部操作栏 ── */
+.bottom-bar{position:sticky;bottom:0;padding:12px 20px;padding-bottom:calc(12px + var(--safe-b));background:rgba(248,250,252,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(226,232,240,.4);display:flex;gap:10px;align-items:center;z-index:50}
+
+/* ── 确认弹窗 ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:0 24px;opacity:0;transition:opacity .25s}
+.modal-overlay.show{opacity:1}
+.modal-box{background:#fff;border-radius:var(--radius-lg);padding:24px;max-width:320px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.15);transform:scale(.92);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.modal-overlay.show .modal-box{transform:scale(1)}
+.modal-title{font-size:calc(16px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.modal-desc{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:20px}
+.modal-btns{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:11px;background:var(--gray-100);color:var(--gray-600);border:none;border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.modal-cancel:active{background:var(--gray-200)}
+.modal-confirm{flex:1;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.modal-confirm:active{background:var(--primary-hover)}
+
+/* ── Toast 通知 ── */
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--gray-900);color:#fff;padding:10px 20px;border-radius:100px;font-size:calc(13px * var(--cos-fs,1));font-weight:500;z-index:99999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.12);width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Keyframes ── */
+@keyframes shimmer{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes softPop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
+@keyframes dotBounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+/* ── 响应式：桌面端 ── */
+@media(min-width:431px){body{background:#E2E8F0}.app{box-shadow:0 0 80px rgba(0,0,0,.08)}}
+
+/* ── 无障碍：减少动画 ── */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+    <script>
+/* ============================================================
+   store.js | Career OS — 全局数据存储
+   所有跨页面共享数据统一存放于此，使用 localStorage 持久化
+   ============================================================ */
+
+var Store = (function () {
+    var STORAGE_KEY = 'career_os_store';
+
+    // 默认数据结构
+    var _defaults = {
+        user: null,           // 用户账号信息 { id, name, email, ... }
+        assessment: null,     // 测评结果 { answers, scores, code, codeNames, profile, recommendedCareers }
+        careerGoal: null,     // 用户选定的职业目标数组 [{ name, dim, ... }]
+        timeline: null,       // 中长期目标
+        dailyTasks: null,     // 拆解后的每日任务数组
+        portfolio: null       // 用户上传的成果沉淀列表
+    };
+
+    // 当前内存数据
+    var _data = {};
+
+    // 从 localStorage 读取
+    function _load() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                _data = JSON.parse(raw);
+            } else {
+                _data = _deepClone(_defaults);
+            }
+        } catch (e) {
+            _data = _deepClone(_defaults);
+        }
+        // 确保每个字段都有默认值
+        for (var key in _defaults) {
+            if (_data[key] === undefined) {
+                _data[key] = _defaults[key];
+            }
+        }
+    }
+
+    // 保存到 localStorage
+    function _save() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(_data));
+        } catch (e) {
+            console.warn('[Store] localStorage 写入失败', e);
+        }
+    }
+
+    // 深拷贝
+    function _deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+    }
+
+    // 初始化
+    _load();
+
+    return {
+        /**
+         * 获取指定字段值
+         * @param {string} key - 字段名
+         * @returns {*} 字段值
+         */
+        get: function (key) {
+            if (key) return _data[key];
+            return _deepClone(_data);
+        },
+
+        /**
+         * 设置指定字段值并持久化
+         * @param {string} key - 字段名
+         * @param {*} value - 字段值
+         */
+        set: function (key, value) {
+            _data[key] = value;
+            _save();
+        },
+
+        /**
+         * 批量更新多个字段
+         * @param {Object} updates - { key1: value1, key2: value2, ... }
+         */
+        batch: function (updates) {
+            for (var key in updates) {
+                if (updates.hasOwnProperty(key)) {
+                    _data[key] = updates[key];
+                }
+            }
+            _save();
+        },
+
+        /**
+         * 清空所有数据，恢复默认值
+         */
+        clear: function () {
+            _data = _deepClone(_defaults);
+            _save();
+        },
+
+        /**
+         * 删除指定字段
+         * @param {string} key
+         */
+        remove: function (key) {
+            _data[key] = _defaults[key] !== undefined ? _defaults[key] : null;
+            _save();
+        },
+
+        /**
+         * 检查用户是否已完成测评
+         * @returns {boolean}
+         */
+        hasAssessment: function () {
+            return !!(_data.assessment && _data.assessment.code);
+        },
+
+        /**
+         * 检查用户是否已选定职业目标
+         * @returns {boolean}
+         */
+        hasCareerGoal: function () {
+            return !!(_data.careerGoal && _data.careerGoal.length > 0);
+        }
+    };
+})();
+
+</script>
+    <script>
+/* ============================================================
+   router.js | Career OS — 页面跳转辅助函数
+   所有页面跳转优先使用此模块，统一管理路由
+   ============================================================ */
+
+var Router = (function () {
+    // 基础路径（同目录下的页面）
+    var BASE = '';
+
+    return {
+        /**
+         * 跳转到指定页面
+         * @param {string} page - 页面文件名，如 'index.html'
+         */
+        go: function (page) {
+            window.location.href = BASE + page;
+        },
+
+        /** 跳转到首页 */
+        toIndex: function () {
+            this.go('index.html');
+        },
+
+        /** 跳转到职业测评页 */
+        toAssessment: function () {
+            this.go('assessment.html');
+        },
+
+        /** 跳转到AI深度分析页 */
+        toAiAnalysis: function () {
+            this.go('ai-analysis.html');
+        },
+
+        /** 跳转到AI对话页 */
+        toAiChat: function () {
+            this.go('ai-chat.html');
+        },
+
+        /** 跳转到设置页 */
+        toSettings: function () {
+            this.go('settings.html');
+        },
+
+        /** 跳转到登录页 */
+        toLogin: function () {
+            this.go('login.html');
+        },
+
+        /** 浏览器后退 */
+        back: function () {
+            window.history.back();
+        },
+
+        /**
+         * 获取当前页面名称
+         * @returns {string} 如 'index', 'assessment', 'ai-analysis' 等
+         */
+        currentPage: function () {
+            var path = window.location.pathname;
+            var file = path.substring(path.lastIndexOf('/') + 1);
+            return file.replace('.html', '');
+        }
+    };
+})();
+
+</script>
+    <script>
+/* ============================================================
+   auth.js | Career OS — 认证模块
+   阶段1：纯前端模拟，不接 Supabase
+   阶段2：接入 Supabase 真实认证
+   ============================================================ */
+
+var Auth = (function () {
+    return {
+        /**
+         * 检查用户是否已登录
+         * @returns {boolean}
+         */
+        isLoggedIn: function () {
+            return !!(Store && Store.get('user'));
+        },
+
+        /**
+         * 获取当前登录用户信息
+         * @returns {Object|null}
+         */
+        getUser: function () {
+            return Store ? Store.get('user') : null;
+        },
+
+        /**
+         * 模拟登录（阶段1）
+         * @param {Object} userData - 用户数据 { id, name, email }
+         */
+        login: function (userData) {
+            if (Store) {
+                Store.set('user', userData);
+            }
+        },
+
+        /**
+         * 退出登录
+         */
+        logout: function () {
+            if (Store) {
+                Store.set('user', null);
+            }
+        },
+
+        /**
+         * 需要登录时调用，未登录则跳转登录页
+         * @returns {boolean} 是否已登录
+         */
+        requireLogin: function () {
+            if (!this.isLoggedIn()) {
+                if (typeof Router !== 'undefined') {
+                    Router.toLogin();
+                }
+                return false;
+            }
+            return true;
+        }
+    };
+})();
+
+</script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <style>
+        /* 页面覆盖：设置页导航栏略深背景 */
+        .top-nav{background:rgba(248,250,252,0.88)}
+
+        /* ── Nav ── */
+        .nav-left{display:flex;align-items:center;gap:10px}
+        .back-btn{width:36px;height:36px;border:none;background:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray-600);transition:all .15s}
+        .back-btn:active{background:var(--gray-100);transform:scale(.92)}
+        .back-btn svg{width:20px;height:20px}
+
+        /* ── Page ── */
+        .page{padding:20px 20px calc(32px + var(--safe-b));animation:fadeUp .4s ease both}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+        .page-title{font-size:calc(22px * var(--cos-fs,1));font-weight:800;color:var(--gray-900);letter-spacing:-0.02em;margin-bottom:24px}
+
+        /* ── Accordion Section ── */
+        .section-group{margin-bottom:10px}
+        .accordion{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-100);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:10px}
+        .accordion-header{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border:none;background:none;font-family:inherit;cursor:pointer;transition:background .15s}
+        .accordion-header:active{background:var(--gray-50)}
+        .accordion-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .accordion-icon svg{width:17px;height:17px}
+        .accordion-title{flex:1;font-size:calc(15px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);text-align:left}
+        .accordion-arrow{width:20px;height:20px;color:var(--gray-300);transition:transform .3s cubic-bezier(.22,1,.36,1);flex-shrink:0}
+        .accordion.open .accordion-arrow{transform:rotate(180deg)}
+
+        /* Smooth expand/collapse via CSS grid */
+        .accordion-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1)}
+        .accordion.open .accordion-body{grid-template-rows:1fr}
+        .accordion-inner{overflow:hidden}
+        .accordion-content{padding:0 16px 14px;border-top:1px solid var(--gray-100)}
+
+        /* ── Setting Item ── */
+        .setting-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:12px}
+        .setting-item:not(:last-child){border-bottom:1px solid var(--gray-100)}
+        .setting-item:last-child{padding-bottom:2px}
+        .setting-label{font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-700)}
+        .setting-extra{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-top:2px;text-align:left}
+        .setting-label-group{display:flex;flex-direction:column}
+
+        /* ── Nav Item (right arrow) ── */
+        .nav-item{width:100%;display:flex;align-items:flex-start;justify-content:space-between;padding:13px 16px;border:none;background:none;font-family:inherit;cursor:pointer;transition:background .15s}
+        .nav-item:active{background:var(--gray-50)}
+        .nav-item-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+        .nav-item-label{font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-700)}
+        .nav-item-label.danger{color:var(--rose)}
+        .nav-item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+        .nav-item-hint{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400)}
+        .nav-item-arrow{width:16px;height:16px;color:var(--gray-300);flex-shrink:0}
+        .nav-item:not(:last-child){border-bottom:1px solid var(--gray-100)}
+
+        /* ── Toggle Switch ── */
+        .toggle{position:relative;width:48px;height:28px;flex-shrink:0;display:inline-block}
+        .toggle input{opacity:0;width:0;height:0;position:absolute}
+        .toggle-track{position:absolute;inset:0;background:var(--gray-200);border-radius:14px;cursor:pointer;transition:background .3s}
+        .toggle input:checked+.toggle-track{background:var(--primary)}
+        .toggle-thumb{position:absolute;top:2px;left:2px;width:24px;height:24px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:transform .3s cubic-bezier(.22,1,.36,1);pointer-events:none}
+        .toggle input:checked~.toggle-thumb{transform:translateX(20px)}
+
+        /* ── Font Size Slider ── */
+        .font-slider{display:flex;align-items:center;gap:10px;width:180px;flex-shrink:0}
+        .font-slider-label{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);width:20px;text-align:center;transition:all .2s}
+        .font-slider-label.active{color:var(--primary);font-weight:700}
+        .font-slider-track{position:relative;flex:1;height:4px;background:var(--gray-200);border-radius:2px}
+        .font-slider-fill{position:absolute;left:0;top:0;height:100%;background:var(--primary);border-radius:2px;transition:width .25s cubic-bezier(.22,1,.36,1)}
+        .font-slider-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+        .font-slider-thumb{position:absolute;top:50%;width:20px;height:20px;background:var(--primary);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(15,118,110,.3);transition:left .25s cubic-bezier(.22,1,.36,1);pointer-events:none}
+
+        /* ── 任务提醒 ── */
+        .notify-time{border:1px solid var(--gray-200);border-radius:8px;background:#fff;color:var(--gray-700);font-family:inherit;font-size:calc(13px * var(--cos-fs,1));padding:6px 8px;outline:none}
+        .notify-time:focus{border-color:var(--primary)}
+        .setting-action-btn{border:none;background:var(--primary-50);color:var(--primary);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:calc(12px * var(--cos-fs,1));font-weight:700;cursor:pointer}
+        .setting-action-btn:active{opacity:.8}
+        .pwd-error{font-size:calc(12px * var(--cos-fs,1));line-height:1.5;color:var(--rose);min-height:18px;margin:-10px 0 10px}
+
+        /* ── Confirm Dialog ── */
+        .dialog-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:40px;opacity:0;pointer-events:none;transition:opacity .25s}
+        .dialog-overlay.open{opacity:1;pointer-events:auto}
+        .dialog{background:var(--white);border-radius:var(--radius-lg);padding:24px 22px 20px;width:100%;max-width:320px;transform:scale(.92);transition:transform .3s cubic-bezier(.22,1,.36,1);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+        .dialog-overlay.open .dialog{transform:scale(1)}
+        .dialog-title{font-size:calc(16px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:8px}
+        .dialog-desc{font-size:calc(14px * var(--cos-fs,1));color:var(--gray-500);line-height:1.55;margin-bottom:22px}
+        .dialog-actions{display:flex;gap:10px}
+        .dialog-btn{flex:1;padding:11px 0;border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:all .15s}
+        .dialog-btn:active{transform:scale(.96)}
+        .dialog-btn.cancel{background:var(--gray-100);color:var(--gray-600)}
+        .dialog-btn.danger{background:var(--rose);color:#fff}
+        .dialog-btn.danger:disabled{background:var(--gray-200);color:var(--gray-400);cursor:default;transform:none}
+        .dialog-input{width:100%;padding:11px 13px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-family:inherit;color:var(--gray-900);background:var(--gray-50);margin-bottom:18px;outline:none;transition:border-color .2s}
+        .dialog-input:focus{border-color:var(--rose)}
+        .dialog-hint{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);line-height:1.6;margin:-10px 0 16px}
+        .dialog-list{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.7;margin:0 0 18px;padding-left:18px}
+        .dialog-list li{margin-bottom:2px}
+
+        /* ── Toast ── */
+    </style>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app">
+
+    <!-- ═══ Nav ═══ -->
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button class="back-btn" onclick="handleBack()" aria-label="返回">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="nav-brand"><div class="nav-brand-icon"><img src="assets/logo-mark.png?v=3" alt="" width="24" height="24" style="display:block;width:24px;height:24px"></div><span>Career OS</span></div>
+        </div>
+        <button class="nav-ai-btn" onclick="if(typeof Router!=='undefined'){Router.toAiChat();}else{window.location.href='ai-chat.html';}" aria-label="Career管家">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+            Career管家
+        </button>
+    </nav>
+
+    <!-- ═══ Page Content ═══ -->
+    <div class="page">
+
+        <h1 class="page-title">设置</h1>
+
+        <!-- ─── 通用设置（默认收起）✅ 改动1 ─── -->
+        <div class="accordion" id="acc-general">
+            <button class="accordion-header" onclick="toggleAccordion('acc-general')" aria-expanded="false">
+                <div class="accordion-icon" style="background:var(--primary-50);color:var(--primary)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <span class="accordion-title">通用设置</span>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+                <div class="accordion-inner">
+                    <div class="accordion-content">
+                        <div class="setting-item">
+                            <span class="setting-label">字体大小</span>
+                            <div class="font-slider">
+                                <span class="font-slider-label" id="fsLabel0">小</span>
+                                <div class="font-slider-track">
+                                    <div class="font-slider-fill" id="fsFill" style="width:50%"></div>
+                                    <div class="font-slider-thumb" id="fsThumb" style="left:50%"></div>
+                                    <input class="font-slider-input" type="range" min="0" max="2" step="1" value="1" oninput="updateFontSlider(this.value)" aria-label="字体大小">
+                                </div>
+                                <span class="font-slider-label active" id="fsLabel2">大</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── 消息通知设置 ─── -->
+        <div class="accordion" id="acc-notify">
+            <button class="accordion-header" onclick="toggleAccordion('acc-notify')" aria-expanded="false">
+                <div class="accordion-icon" style="background:var(--accent-light);color:#B45309">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </div>
+                <span class="accordion-title">消息通知设置</span>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+                <div class="accordion-inner">
+                    <div class="accordion-content">
+                        <div class="setting-item">
+                            <div class="setting-label-group">
+                                <span class="setting-label">任务提醒</span>
+                                <span class="setting-extra">每日任务、目标截止提醒</span>
+                            </div>
+                            <label class="toggle" aria-label="任务提醒">
+                                <input type="checkbox" id="notifyTask" onchange="setNotify('task',this.checked)">
+                                <div class="toggle-track"></div>
+                                <div class="toggle-thumb"></div>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label-group">
+                                <span class="setting-label">提醒时间</span>
+                                <span class="setting-extra" id="notifyStatus">页面打开时到点提醒</span>
+                            </div>
+                            <input class="notify-time" type="time" id="notifyTime" value="20:00" onchange="setNotifyTime(this.value)" aria-label="每日任务提醒时间">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label-group">
+                                <span class="setting-label">试一下提醒</span>
+                                <span class="setting-extra">立即发一条测试，不会占用今天的正式提醒</span>
+                            </div>
+                            <button class="setting-action-btn" onclick="testTaskNotify()">发送测试</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── 账号管理 ─── -->
+        <div class="accordion" id="acc-account">
+            <button class="accordion-header" onclick="toggleAccordion('acc-account')" aria-expanded="false">
+                <div class="accordion-icon" style="background:var(--indigo-light);color:var(--indigo)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <span class="accordion-title">账号管理</span>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+                <div class="accordion-inner">
+                    <div class="accordion-content" style="padding:0">
+                        <!-- 手机号绑定已按需求移除，当前仅保留邮箱账号 -->
+                        <button class="nav-item" onclick="showAccountEmail()">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">登录邮箱</span>
+                                <span class="setting-extra" id="accEmail">读取中…</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <span class="nav-item-hint" id="accEmailHint">已登录</span>
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <button class="nav-item" onclick="openPasswordDialog()">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">登录密码修改</span>
+                                <span class="setting-extra" id="accPwdExtra">登录后可修改当前账号密码</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <span class="nav-item-hint" id="accPwdHint">修改</span>
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <button class="nav-item" id="accLogoutRow" onclick="handleLogout()">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label" id="accLogoutLabel">退出当前账号</span>
+                                <span class="setting-extra" id="accSessionState">退出后数据仍保存在本机</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <span class="nav-item-hint">退出</span>
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <button class="nav-item" onclick="openDialog()">
+                            <div class="nav-item-left">
+                                <span class="nav-item-label danger" id="accDeleteLabel">账号注销</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <svg class="nav-item-arrow" style="color:var(--rose-light)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── 隐私与数据安全 ─── -->
+        <div class="accordion" id="acc-privacy">
+            <button class="accordion-header" onclick="toggleAccordion('acc-privacy')" aria-expanded="false">
+                <div class="accordion-icon" style="background:var(--violet-light);color:var(--violet)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="accordion-title">隐私与数据安全</span>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+                <div class="accordion-inner">
+                    <div class="accordion-content" style="padding:0">
+                        <button class="nav-item" onclick="showToast('数据授权管理尚未开放；使用 AI 时按隐私政策发送必要内容')">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">个人数据授权管理</span>
+                                <span class="setting-extra">未提供授权管理；使用 AI 时按隐私政策发送必要内容</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <span class="nav-item-hint">未开放</span>
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <!-- ✅ 改动2：同上，label 直接顶格 -->
+                        <button class="nav-item" onclick="exportData()">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">数据导出功能</span>
+                                <span class="setting-extra">导出当前身份的数据，不含本机其他账号</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <button class="nav-item" onclick="triggerImport()">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">数据导入（恢复）</span>
+                                <span class="setting-extra">恢复数据键；账号索引和登录会话不恢复，同名项会被覆盖</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <span class="nav-item-hint">.json</span>
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="handleImportFile(this)">
+                        <button class="nav-item" onclick="location.href='privacy.html'">
+                            <div class="nav-item-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                                <span class="setting-label">隐私政策查看</span>
+                                <span class="setting-extra">数据存在哪里、会传给谁、怎么删除</span>
+                            </div>
+                            <div class="nav-item-right">
+                                <svg class="nav-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── 帮助与客服（独立卡片）✅ 改动3 ─── -->
+        <div class="accordion">
+            <button class="accordion-header" onclick="location.href='help.html'">
+                <div class="accordion-icon" style="background:var(--sky-light);color:var(--sky)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <span class="accordion-title">帮助与客服</span>
+                <span style="font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-left:auto;margin-right:6px">常见问题 · 留言</span>
+                <svg class="nav-item-arrow" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <!-- ─── 关于 Career OS（独立卡片）✅ 改动3 ─── -->
+        <div class="accordion">
+            <button class="accordion-header" onclick="location.href='about.html'">
+                <div class="accordion-icon" style="background:var(--gray-100);color:var(--gray-500)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </div>
+                <span class="accordion-title">关于 Career OS</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <span class="nav-item-hint">v1.0.0</span>
+                    <svg class="nav-item-arrow" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+            </button>
+        </div>
+
+        <!-- ─── 竞赛演示入口（低调，需口令） ─── -->
+        <div class="accordion" style="opacity:.78">
+            <button class="accordion-header" onclick="openJudgeDemo()">
+                <div class="accordion-icon" style="background:var(--gray-100);color:var(--gray-500)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg>
+                </div>
+                <span class="accordion-title">竞赛演示</span>
+                <span style="font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-left:auto;margin-right:6px">需口令 · 评委/自用</span>
+                <svg class="nav-item-arrow" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ═══ 注销确认弹窗 ═══ -->
+    <div class="dialog-overlay" id="dialogOverlay" onclick="closeDialog()">
+        <div class="dialog" onclick="event.stopPropagation()">
+            <div class="dialog-title" id="delDialogTitle">注销当前账号后，数据不可恢复</div>
+            <div class="dialog-desc" id="delDialogDesc">这不是退出登录。确认后，当前账号的个人资料、职业测评、目标、简历、作品集、任务与收藏都会被删除；本机其他账号不受影响。</div>
+            <ul class="dialog-list" id="delDialogList">
+                <li>个人资料、职业测评结果与职业目标</li>
+                <li>简历、作品集、证书、经历、技能记录</li>
+                <li>今日任务、学习计划、收藏夹、投递与面试记录</li>
+                <li>会员与导师预约的本地模拟状态</li>
+            </ul>
+            <div class="dialog-hint">如果只想看看自己有哪些数据，请先到「数据导出功能」导出一份 JSON。</div>
+            <input class="dialog-input" id="delConfirmInput" placeholder="输入「注销」两个字以确认" oninput="checkDelInput()" autocomplete="off">
+            <div class="dialog-actions">
+                <button class="dialog-btn cancel" onclick="closeDialog()">再想想</button>
+                <button class="dialog-btn danger" id="delConfirmBtn" disabled onclick="closeDialog();confirmAccountDelete()">确认注销</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 修改登录密码弹窗 ═══ -->
+    <div class="dialog-overlay" id="pwdOverlay" onclick="closePasswordDialog()">
+        <div class="dialog" onclick="event.stopPropagation()">
+            <div class="dialog-title">修改登录密码</div>
+            <div class="dialog-desc" style="margin-bottom:14px">修改后，当前账号下次登录请使用新密码。密码只保存在这台设备；当前若非 HTTPS 访问，密码强度有限。</div>
+            <input class="dialog-input" id="pwdCurrent" type="password" placeholder="当前密码" autocomplete="current-password">
+            <input class="dialog-input" id="pwdNew" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+            <input class="dialog-input" id="pwdConfirm" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
+            <div class="pwd-error" id="pwdError"></div>
+            <div class="dialog-actions">
+                <button class="dialog-btn cancel" onclick="closePasswordDialog()">取消</button>
+                <button class="dialog-btn" id="pwdSaveBtn" style="background:var(--primary);color:#fff" onclick="submitPasswordChange()">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ── Toast ── */
+let toastTimer;
+function showToast(m){
+    const t=document.getElementById('toast');
+    clearTimeout(toastTimer);
+    t.textContent=m;
+    t.classList.add('show');
+    toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ── 竞赛演示入口：口令只放进 URL，不写进页面 ── */
+function openJudgeDemo(){
+    var code = window.prompt('输入竞赛演示口令（由作者提供）：\n本机调试可直接打开 index.html?demo=1');
+    if (code === null) return;
+    code = String(code).trim();
+    if (!code) return;
+    location.href = 'index.html?judge=' + encodeURIComponent(code);
+}
+
+/* ── Accordion ── */
+function toggleAccordion(id){
+    const el=document.getElementById(id);
+    const isOpen=el.classList.contains('open');
+    el.classList.toggle('open');
+    el.querySelector('.accordion-header').setAttribute('aria-expanded',!isOpen);
+}
+
+/* ── Font Size Slider ── */
+function applyFontSize(val){
+    val=parseInt(val,10);
+    if(isNaN(val)||val<0||val>2)val=1;
+    const z=[0.92,1,1.12][val];
+    document.documentElement.style.setProperty('--cos-fs',String(z));
+}
+function updateFontSlider(val){
+    val=parseInt(val);
+    const pct=val*50;
+    document.getElementById('fsFill').style.width=pct+'%';
+    document.getElementById('fsThumb').style.left=pct+'%';
+    document.getElementById('fsLabel0').classList.toggle('active',val===0);
+    document.getElementById('fsLabel2').classList.toggle('active',val===2);
+    const sizes=['小','中','大'];
+    if(window.COSPrefs&&COSPrefs.setFontSize)COSPrefs.setFontSize(val);
+    else applyFontSize(val);
+    try{localStorage.setItem('cos_fontsize',String(val));}catch(e){}
+    showToast('字体大小已切换为「'+sizes[val]+'」');
+}
+
+/* ── Back ── */
+function handleBack(){ if(typeof Router!=='undefined'){Router.back();}else{window.history.back();} }
+
+/* ── Dialog ── */
+function openDialog(){
+    var isDemo=!!(window.COS_RUNTIME&&COS_RUNTIME.demo);
+    var session=getAccountSession();
+    var title=document.getElementById('delDialogTitle');
+    var desc=document.getElementById('delDialogDesc');
+    var list=document.getElementById('delDialogList');
+    if(isDemo){
+        if(title)title.textContent='清除演示数据？';
+        if(desc)desc.textContent='只会清空本次演示产生的数据，不影响正式账号或其他本地账号。';
+        if(list)list.innerHTML='<li>演示态的测评、目标、任务与收藏</li><li>演示账号的登录标记</li><li>不会删除你的正式账号数据</li>';
+    }else if(session&&session.mode==='account'){
+        if(title)title.textContent='注销当前账号后，数据不可恢复';
+        if(desc)desc.textContent='这不是退出登录。确认后，当前账号的个人资料、职业测评、目标、简历、作品集、任务与收藏都会被删除；本机其他账号不受影响。';
+        if(list)list.innerHTML='<li>个人资料、职业测评结果与职业目标</li><li>简历、作品集、证书、经历、技能记录</li><li>今日任务、学习计划、收藏夹、投递与面试记录</li><li>会员与导师预约的本地模拟状态</li>';
+    }else{
+        if(title)title.textContent='清除游客数据？';
+        if(desc)desc.textContent='这不是退出登录。确认后，游客态下录入的个人资料、测评、目标、任务与收藏会被删除；本机已注册账号的数据不受影响。';
+        if(list)list.innerHTML='<li>游客态的个人资料与职业测评</li><li>游客态的目标、任务、简历与作品集</li><li>游客态的收藏、投递与面试记录</li><li>不会删除本机其他账号的数据</li>';
+    }
+    document.getElementById('dialogOverlay').classList.add('open');
+    var inp=document.getElementById('delConfirmInput'),btn=document.getElementById('delConfirmBtn');
+    if(inp)inp.value='';
+    if(btn)btn.disabled=true;
+}
+function closeDialog(){ document.getElementById('dialogOverlay').classList.remove('open'); }
+function checkDelInput(){
+    var inp=document.getElementById('delConfirmInput'),btn=document.getElementById('delConfirmBtn');
+    if(!inp||!btn)return;
+    btn.disabled=inp.value.trim()!=='注销';
+}
+
+/* ── 数据导出（JSON 下载） ── */
+function exportData(){
+    try{
+        const isDemo=!!(window.COS_RUNTIME&&COS_RUNTIME.demo);
+        const scope=isDemo?'demo':((window.COSStorage&&COSStorage.runtime&&COSStorage.runtime.prefix)?'account':'guest');
+        const scopeLabel=scope==='demo'?'当前演示数据':(scope==='account'?'当前登录账号':'当前游客数据');
+        const data={exportedAt:new Date().toISOString(),source:'Career OS',scope:scope,scopeLabel:scopeLabel,data:{}};
+        let keys=[];
+        if(window.COSStorage&&COSStorage.exportKeys){
+            keys=COSStorage.exportKeys();
+        }else{
+            for(let i=0;i<localStorage.length;i++){
+                const k=localStorage.key(i);
+                if(k&&k.indexOf('user:')!==0&&k.indexOf('cosdemo::')!==0)keys.push(k);
+            }
+        }
+        keys.forEach(function(k){
+            const v=localStorage.getItem(k);
+            if(v!==null)data.data[k]=v;
+        });
+        const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+        const a=document.createElement('a');
+        const d=new Date(),pad=n=>String(n).padStart(2,'0');
+        a.href=URL.createObjectURL(blob);
+        a.download='career-os-data-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+        showToast('✅ '+scopeLabel+'已导出');
+    }catch(e){
+        showToast('导出失败，请稍后重试');
+        console.warn('[Export] 失败',e);
+    }
+}
+
+/* ── 账号信息：区分本地账号 / 游客 / 竞赛演示 ── */
+function getAccountSession(){
+    try{return (window.COSStorage&&COSStorage.getSession)?COSStorage.getSession():null;}catch(e){return null;}
+}
+function findSessionAccount(){
+    var s=getAccountSession();
+    if(!s||s.mode!=='account'||!window.COSStorage)return null;
+    var list=COSStorage.getAccounts();
+    for(var i=0;i<list.length;i++){if(list[i].id===s.userId)return list[i];}
+    return {id:s.userId,email:s.email||'',name:s.name||''};
+}
+function initAccountInfo(){
+    var el=document.getElementById('accEmail');
+    var hint=document.getElementById('accEmailHint');
+    var state=document.getElementById('accSessionState');
+    var logoutLabel=document.getElementById('accLogoutLabel');
+    var pwdExtra=document.getElementById('accPwdExtra');
+    var pwdHint=document.getElementById('accPwdHint');
+    var deleteLabel=document.getElementById('accDeleteLabel');
+    if(!el)return;
+    var email='';
+    var isDemo=!!(window.COS_RUNTIME&&COS_RUNTIME.demo);
+    var session=getAccountSession();
+    var account=findSessionAccount();
+    try{
+        var u=(typeof Auth!=='undefined'&&Auth.getUser)?Auth.getUser():null;
+        if(!u&&typeof Store!=='undefined')u=Store.get('user');
+        if(u&&u.email)email=u.email;
+    }catch(e){}
+    if(account&&account.email)email=account.email;
+    if(isDemo){
+        el.textContent=email||'示例账号';
+        if(hint)hint.textContent='示例';
+        if(state)state.textContent='示例账号 · 退出后回到登录页';
+        if(logoutLabel)logoutLabel.textContent='退出演示';
+        if(pwdExtra)pwdExtra.textContent='演示账号不支持修改密码';
+        if(pwdHint)pwdHint.textContent='不可改';
+        if(deleteLabel)deleteLabel.textContent='退出演示并清除数据';
+    }else if(session&&session.mode==='account'){
+        el.textContent=email||'未读取到邮箱';
+        if(hint)hint.textContent='已登录';
+        if(state)state.textContent='数据保存在当前账号的独立空间';
+        if(logoutLabel)logoutLabel.textContent='退出当前账号';
+        if(pwdExtra)pwdExtra.textContent='修改后下次登录使用新密码';
+        if(pwdHint)pwdHint.textContent='修改';
+        if(deleteLabel)deleteLabel.textContent='账号注销';
+    }else{
+        el.textContent='游客模式 · 未登录';
+        if(hint)hint.textContent='未登录';
+        if(state)state.textContent='数据仅保存在本机，登录后单独保存';
+        if(logoutLabel)logoutLabel.textContent='登录 / 注册';
+        if(pwdExtra)pwdExtra.textContent='登录后可修改当前账号密码';
+        if(pwdHint)pwdHint.textContent='先登录';
+        if(deleteLabel)deleteLabel.textContent='清除游客数据';
+    }
+}
+function showAccountEmail(){
+    var el=document.getElementById('accEmail');
+    var text=el?el.textContent:'';
+    if(window.COS_RUNTIME&&COS_RUNTIME.demo)showToast('当前是竞赛示例账号：'+(text||'示例账号'));
+    else if(getAccountSession()&&getAccountSession().mode==='account')showToast('当前登录邮箱：'+text);
+    else{
+        showToast('游客模式：先登录或注册一个账号');
+        setTimeout(function(){window.location.href='login.html';},700);
+    }
+}
+/* ── 登录密码修改（真实更新本地账号的 salt / 密码哈希） ── */
+function pwdRandomSalt(){
+    try{
+        var a=new Uint8Array(16);crypto.getRandomValues(a);
+        return Array.prototype.map.call(a,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');
+    }catch(e){return String(Date.now())+Math.random().toString(16).slice(2,10);}
+}
+function pwdSimpleHash(text){
+    var h=2166136261;
+    for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=(h*16777619)>>>0;}
+    return ('00000000'+h.toString(16)).slice(-8);
+}
+function pwdHash(password,salt){
+    var text=String(salt)+'|'+String(password);
+    try{
+        if(window.crypto&&crypto.subtle&&window.isSecureContext&&typeof TextEncoder!=='undefined'){
+            var bytes=new TextEncoder().encode(text);
+            return crypto.subtle.digest('SHA-256',bytes).then(function(buf){
+                var arr=new Uint8Array(buf),hex='';
+                for(var i=0;i<arr.length;i++)hex+=('0'+arr[i].toString(16)).slice(-2);
+                return 'sha256:'+hex;
+            });
+        }
+    }catch(e){}
+    return Promise.resolve('local:'+pwdSimpleHash(text));
+}
+function pwdSetError(msg){
+    var el=document.getElementById('pwdError');
+    if(el)el.textContent=msg||'';
+}
+function openPasswordDialog(){
+    if(window.COS_RUNTIME&&COS_RUNTIME.demo){showToast('演示账号不支持修改密码');return;}
+    var session=getAccountSession();
+    if(!session||session.mode!=='account'){
+        showToast('请先登录账号，再修改登录密码');
+        setTimeout(function(){window.location.href='login.html';},700);
+        return;
+    }
+    var account=findSessionAccount();
+    if(!account||!account.salt||!account.pass){showToast('账号信息读取失败，请重新登录后再试');return;}
+    pwdSetError('');
+    ['pwdCurrent','pwdNew','pwdConfirm'].forEach(function(id){
+        var el=document.getElementById(id);if(el)el.value='';
+    });
+    var overlay=document.getElementById('pwdOverlay');
+    if(overlay)overlay.classList.add('open');
+    setTimeout(function(){var el=document.getElementById('pwdCurrent');if(el)el.focus();},180);
+}
+function closePasswordDialog(){
+    var overlay=document.getElementById('pwdOverlay');
+    if(overlay)overlay.classList.remove('open');
+    pwdSetError('');
+}
+function submitPasswordChange(){
+    var account=findSessionAccount();
+    if(!account||!account.salt||!account.pass){pwdSetError('账号信息读取失败，请重新登录后再试');return;}
+    var current=document.getElementById('pwdCurrent').value;
+    var next=document.getElementById('pwdNew').value;
+    var confirm=document.getElementById('pwdConfirm').value;
+    if(!current){pwdSetError('请输入当前密码');return;}
+    if(next.length<6){pwdSetError('新密码至少需要 6 位');return;}
+    if(next!==confirm){pwdSetError('两次输入的新密码不一致');return;}
+    if(next===current){pwdSetError('新密码不能和当前密码相同');return;}
+    pwdSetError('');
+    var btn=document.getElementById('pwdSaveBtn');
+    if(btn){btn.disabled=true;btn.textContent='验证中…';}
+    pwdHash(current,account.salt).then(function(oldHash){
+        if(oldHash!==account.pass)throw new Error('当前密码不正确');
+        var newSalt=pwdRandomSalt();
+        return pwdHash(next,newSalt).then(function(newHash){
+            var list=COSStorage.getAccounts();
+            var hit=null;
+            for(var i=0;i<list.length;i++){if(list[i].id===account.id)hit=list[i];}
+            if(!hit)throw new Error('账号信息读取失败，请重新登录后再试');
+            hit.salt=newSalt;
+            hit.pass=newHash;
+            hit.algo=newHash.indexOf('sha256:')===0?'sha256':'local';
+            hit.pwdUpdatedAt=new Date().toISOString();
+            if(!COSStorage.setAccounts(list))throw new Error('密码保存失败，请检查浏览器存储');
+        });
+    }).then(function(){
+        if(btn){btn.disabled=false;btn.textContent='确认修改';}
+        closePasswordDialog();
+        showToast('登录密码已修改，下次登录请使用新密码');
+    }).catch(function(err){
+        if(btn){btn.disabled=false;btn.textContent='确认修改';}
+        pwdSetError(err&&err.message?err.message:'修改失败，请稍后重试');
+    });
+}
+/* ── 退出登录（保留账号数据） ── */
+function handleLogout(){
+    if(window.COS_RUNTIME&&COS_RUNTIME.demo&&window.COSDemo){COSDemo.exit();return;}
+    var session=getAccountSession();
+    if(!session||session.mode!=='account'){
+        /* 游客退出：结束游客会话（数据留在本机），用 replace 让返回键回不到已退出的页面 */
+        try{if(window.COSStorage)COSStorage.clearSession();}catch(e){}
+        try{sessionStorage.removeItem('cos_demo_session');}catch(e){}
+        showToast('已退出游客模式');
+        setTimeout(function(){window.location.replace('login.html');},700);
+        return;
+    }
+    try{if(window.COSStorage)COSStorage.clearSession();}catch(e){}
+    try{sessionStorage.removeItem('cos_demo_session');}catch(e){}
+    showToast('已退出当前账号，数据仍保存在本机');
+    setTimeout(function(){
+        window.location.replace('login.html');
+    },900);
+}
+/* ── 注销当前账号（只清当前作用域，其他账号保留） ── */
+function confirmAccountDelete(){
+    var session=getAccountSession();
+    var account=findSessionAccount();
+    var isDemo=!!(window.COS_RUNTIME&&COS_RUNTIME.demo);
+    try{
+        if(isDemo){
+            localStorage.clear();
+            sessionStorage.clear();
+        }else if(account&&window.COSStorage){
+            var list=COSStorage.getAccounts();
+            var keep=[];
+            for(var i=0;i<list.length;i++){if(list[i].id!==account.id)keep.push(list[i]);}
+            COSStorage.setAccounts(keep);
+            COSStorage.removeUserScope(account.id);
+            COSStorage.clearSession();
+            sessionStorage.removeItem('cos_demo_session');
+        }else{
+            if(window.COSStorage&&COSStorage.clearDataScope)COSStorage.clearDataScope();
+            else localStorage.clear();
+            if(window.COSStorage&&COSStorage.clearSession)COSStorage.clearSession();
+            sessionStorage.removeItem('cos_demo_session');
+        }
+    }catch(e){}
+    showToast(isDemo?'演示数据已清空，正式账号数据未受影响':(account?'当前账号已注销，其他本地账号仍可登录':'游客数据已清空，其他账号数据保留'));
+    setTimeout(function(){
+        window.location.replace('login.html');
+    },900);
+}
+
+/* ── 消息通知设置（本地持久化） ── */
+const NOTIFY_KEY='cos_notify_settings';
+const NOTIFY_DEFAULTS={task:true,time:'20:00'};
+function readNotifySettings(){
+    let s={task:false,time:'20:00'};
+    try{
+        const raw=localStorage.getItem(NOTIFY_KEY);
+        if(raw){
+            const v=JSON.parse(raw);
+            s.task=!!(v&&v.task===true);
+            if(v&&/^\d{2}:\d{2}$/.test(String(v.time||'')))s.time=String(v.time);
+        }
+    }catch(e){}
+    return s;
+}
+function updateNotifyStatus(){
+    const el=document.getElementById('notifyStatus');
+    if(!el)return;
+    const s=readNotifySettings();
+    if(!s.task){el.textContent='已关闭';return;}
+    const state=(window.COSReminders&&COSReminders.status)?COSReminders.status():'页面打开时到点提醒';
+    el.textContent='每天 '+s.time+' · '+state;
+}
+function setNotify(key,on){
+    const s=readNotifySettings();
+    s[key]=!!on;
+    try{localStorage.setItem(NOTIFY_KEY,JSON.stringify(s));}
+    catch(e){showToast('保存失败，请检查浏览器存储');return;}
+    const names={task:'任务提醒'};
+    if(key==='task'&&on&&window.COSReminders&&COSReminders.ensurePermission){
+        COSReminders.ensurePermission().then(function(p){
+            updateNotifyStatus();
+            if(p==='unsupported')showToast('已开启任务提醒：当前环境不支持系统通知，会用页面内提醒');
+        });
+    }else{
+        updateNotifyStatus();
+    }
+    showToast(names[key]+(on?'已开启':'已关闭'));
+}
+function setNotifyTime(val){
+    if(!/^\d{2}:\d{2}$/.test(String(val||'')))return;
+    const s=readNotifySettings();
+    s.time=String(val);
+    try{localStorage.setItem(NOTIFY_KEY,JSON.stringify(s));}catch(e){showToast('保存失败，请检查浏览器存储');return;}
+    updateNotifyStatus();
+    showToast('提醒时间已设为 '+s.time);
+}
+function testTaskNotify(){
+    if(!window.COSReminders||!COSReminders.test){showToast('提醒模块还没加载，刷新页面后再试');return;}
+    COSReminders.test().then(function(p){
+        if(p==='unsupported')showToast('当前环境不支持系统通知，已用页面内提醒展示');
+        else if(p==='granted')showToast('测试提醒已发送');
+    });
+}
+function initNotifySettings(){
+    const s=readNotifySettings();
+    const map={task:'notifyTask'};
+    Object.keys(map).forEach(function(k){
+        const el=document.getElementById(map[k]);
+        if(el)el.checked=!!s[k];
+    });
+    const timeEl=document.getElementById('notifyTime');
+    if(timeEl)timeEl.value=s.time;
+    updateNotifyStatus();
+}
+initNotifySettings();
+
+/* ── 数据导入（用之前导出的 JSON 恢复本机数据） ── */
+function triggerImport(){
+    const input=document.getElementById('importFile');
+    if(input)input.click();
+}
+function handleImportFile(input){
+    const f=input&&input.files&&input.files[0];
+    if(input)input.value='';
+    if(!f)return;
+    if(f.size>5*1024*1024){showToast('文件太大了，超过 5MB 就不像是本产品导出的数据');return;}
+    const reader=new FileReader();
+    reader.onerror=function(){showToast('读取文件失败，请重试');};
+    reader.onload=function(){
+        let obj;
+        try{obj=JSON.parse(String(reader.result));}
+        catch(e){showToast('这个文件读不出来，可能不是本产品导出的 JSON');return;}
+        const data=obj&&obj.data;
+        if(!data||typeof data!=='object'||Array.isArray(data)){
+            showToast('文件格式不对：缺少 data 字段');
+            return;
+        }
+        const keys=Object.keys(data).filter(k=>typeof data[k]==='string');
+        if(!keys.length){showToast('文件里没有可恢复的数据');return;}
+        if(obj.source&&obj.source!=='Career OS'){showToast('注意：这不是 Career OS 导出的文件');return;}
+        const BLOCKED_KEYS=['cos_accounts_v1','cos_session_v1'];
+        const safeKeys=keys.filter(k=>BLOCKED_KEYS.indexOf(k)===-1);
+        const skippedKeys=keys.filter(k=>BLOCKED_KEYS.indexOf(k)>-1);
+        if(!safeKeys.length){showToast('文件只包含账号索引或登录会话，不能恢复');return;}
+        const skipTip=skippedKeys.length?'；账号索引和登录会话 '+skippedKeys.length+' 项会被忽略。':'。';
+        if(!window.confirm('将从文件中恢复 '+safeKeys.length+' 项数据，并按文件原样写回：本机同名的数据会被覆盖；如果文件包含其他账号的作用域键，也会一并写入'+skipTip+'确定继续吗？'))return;
+        let ok=0,fail=0;
+        const rawSet=(window.COSStorage&&COSStorage.globalSetItem)?COSStorage.globalSetItem:function(k,v){
+            try{window.localStorage.setItem(k,v);return true;}catch(e){return false;}
+        };
+        safeKeys.forEach(function(k){
+            try{
+                if(rawSet(k,data[k]))ok++;
+                else fail++;
+            }catch(e){fail++;}
+        });
+        showToast('已恢复 '+ok+' 项数据'+(fail?'，'+fail+' 项写入失败':'')+(skippedKeys.length?'，已跳过账号索引/登录会话 '+skippedKeys.length+' 项':'')+'，页面即将刷新');
+        setTimeout(function(){location.reload();},900);
+    };
+    reader.readAsText(f);
+}
+
+/* ── 字体大小：页面加载时恢复上次设置 ── */
+function initFontSize(){
+    let val=1;
+    try{
+        const v=localStorage.getItem('cos_fontsize');
+        if(v!==null){val=parseInt(v,10);if(isNaN(val)||val<0||val>2)val=1;}
+    }catch(e){}
+    const pct=val*50;
+    const fill=document.getElementById('fsFill'),thumb=document.getElementById('fsThumb');
+    if(fill)fill.style.width=pct+'%';
+    if(thumb)thumb.style.left=pct+'%';
+    const l0=document.getElementById('fsLabel0'),l2=document.getElementById('fsLabel2');
+    if(l0)l0.classList.toggle('active',val===0);
+    if(l2)l2.classList.toggle('active',val===2);
+    const slider=document.querySelector('.font-slider-input');
+    if(slider)slider.value=val;
+    applyFontSize(val);
+}
+initFontSize();
+initAccountInfo();
+</script>
+
+<script src="js/mobile-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>公司详情 · Career OS</title>
+<style>
+:root{--primary:#0D5F59;--primary-50:#F0F9F7;--primary-100:#DDF1ED;--primary-200:#BFE4DC;--gray-900:#0F172A;--gray-700:#334155;--gray-500:#64748B;--gray-400:#94A3B8;--gray-300:#CBD5E1;--gray-200:#E2E8F0;--gray-100:#F1F5F9;--gray-50:#F8FAFC;--white:#fff;--accent:#D97706;--accent-light:#FEF3C7;--rose:#BE123C;--rose-light:#FFE4E6;--radius:14px;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--gray-50);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;color:var(--gray-900);font-size:calc(13px * var(--cos-fs,1));line-height:1.65}
+.page-wrap{width:100%;max-width:var(--cos-w,430px);margin:0 auto;background:var(--gray-50);min-height:100vh;padding-bottom:calc(var(--safe-b) + 24px)}
+.detail-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 14px;background:rgba(248,250,252,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray-100)}
+.detail-nav a{text-decoration:none;color:var(--gray-500);font-size:calc(12px * var(--cos-fs,1));font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.detail-nav b{font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900)}
+.hero{margin:12px 12px 0;background:var(--white);border:1px solid var(--gray-100);border-radius:18px;padding:18px 16px 15px;box-shadow:0 4px 18px rgba(15,23,42,.045)}
+.hero-top{display:flex;align-items:center;gap:12px}
+.hero-logo{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(18px * var(--cos-fs,1));font-weight:800;flex:0 0 48px}
+.hero-main{flex:1;min-width:0}
+.hero-fav{flex:0 0 auto;align-self:flex-start;margin-top:1px;border:1px solid var(--primary-100);background:var(--primary-50);color:var(--primary);border-radius:100px;padding:7px 11px;font-family:inherit;font-size:calc(11px * var(--cos-fs,1));font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.hero-fav:active{transform:scale(.96)}
+.hero-fav.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hero-name{font-size:calc(20px * var(--cos-fs,1));font-weight:800;line-height:1.2;color:var(--gray-900)}
+.hero-en{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);margin-top:3px}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tag{font-size:calc(10px * var(--cos-fs,1));padding:4px 8px;border-radius:7px;background:var(--gray-50);color:var(--gray-500);line-height:1.2}
+.tag.primary{background:var(--primary-50);color:var(--primary);font-weight:600}
+.hero-line{margin-top:12px;padding-top:11px;border-top:1px solid var(--gray-100);font-size:calc(11px * var(--cos-fs,1));line-height:1.65;color:var(--gray-500)}
+.hero-line b{color:var(--gray-700);font-weight:600}
+.grid-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px 0}
+.stat{background:var(--white);border:1px solid var(--gray-100);border-radius:12px;padding:10px 11px}
+.stat-k{font-size:calc(10px * var(--cos-fs,1));letter-spacing:.08em;color:var(--gray-400);margin-bottom:4px}
+.stat-v{font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-700);line-height:1.35}
+.section{margin:14px 12px 0}
+.section-h{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px}
+.section-title{font-size:calc(14px * var(--cos-fs,1));font-weight:800;color:var(--gray-900)}
+.section-note{font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400)}
+.card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius);padding:14px}
+.intro{font-size:calc(12px * var(--cos-fs,1));line-height:1.8;color:var(--gray-600);margin:0}
+.muted{font-size:calc(11px * var(--cos-fs,1));line-height:1.65;color:var(--gray-400)}
+.source-line{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:9px;font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400)}
+.source-line a{color:var(--primary);text-decoration:none}
+.job{border:1px solid var(--gray-100);border-radius:12px;padding:11px 11px 10px;margin-bottom:8px;background:var(--white)}
+.job:last-child{margin-bottom:0}
+.job-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.job-title{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);line-height:1.4;flex:1;min-width:150px}
+.kind{font-size:calc(10px * var(--cos-fs,1));line-height:1;padding:4px 6px;border-radius:5px;font-weight:600;flex:0 0 auto}
+.kind.job{background:var(--primary-50);color:var(--primary)}
+.kind.project{background:#EEF2FF;color:#4338CA}
+.verify{font-size:calc(10px * var(--cos-fs,1));line-height:1;padding:4px 6px;border-radius:5px;font-weight:600;flex:0 0 auto}
+.verify.ok{background:#ECFDF5;color:#047857}
+.verify.recent{background:var(--accent-light);color:#B45309}
+.verify.stale{background:var(--gray-100);color:var(--gray-500)}
+.job-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400);margin-top:6px}
+.job-note{font-size:calc(10px * var(--cos-fs,1));line-height:1.55;color:var(--gray-500);margin-top:7px}
+.job-link{display:inline-flex;align-items:center;gap:2px;margin-top:7px;font-size:calc(11px * var(--cos-fs,1));color:var(--primary);font-weight:600;text-decoration:none}
+.culture-text{font-size:calc(12px * var(--cos-fs,1));line-height:1.8;color:var(--gray-600);margin:0}
+.empty-card{background:var(--white);border:1px dashed var(--gray-200);border-radius:var(--radius);padding:20px 16px;text-align:center;font-size:calc(12px * var(--cos-fs,1));line-height:1.7;color:var(--gray-400)}
+.zhihu-tools{display:flex;justify-content:flex-end;margin-bottom:4px}
+.zhihu-back{border:none;background:transparent;color:var(--primary);font-family:inherit;font-size:calc(11px * var(--cos-fs,1));font-weight:600;cursor:pointer;padding:4px 0}
+.zhihu-card{background:var(--white);border:1px solid var(--gray-100);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.zhihu-card:active{transform:scale(.99)}
+.zhihu-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.zhihu-avatar{width:22px;height:22px;border-radius:50%;background:var(--gray-100);overflow:hidden;flex:0 0 22px}
+.zhihu-avatar img{width:100%;height:100%;object-fit:cover}
+.zhihu-author{font-size:calc(10px * var(--cos-fs,1));color:var(--gray-500);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zhihu-votes{font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400)}
+.zhihu-title{font-size:calc(12px * var(--cos-fs,1));font-weight:700;line-height:1.5;color:var(--gray-900);margin-bottom:5px}
+.zhihu-ex{font-size:calc(11px * var(--cos-fs,1));line-height:1.65;color:var(--gray-500);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.zhihu-detail{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius);padding:15px}
+.zhihu-detail h3{font-size:calc(15px * var(--cos-fs,1));line-height:1.45;margin:0 0 7px;color:var(--gray-900)}
+.zhihu-detail .meta{font-size:calc(10px * var(--cos-fs,1));color:var(--gray-400);margin-bottom:10px}
+.zhihu-body{font-size:calc(12px * var(--cos-fs,1));line-height:1.9;color:var(--gray-700);white-space:normal}
+.zhihu-body p{margin:0 0 10px}
+.zhihu-excerpt-note{font-size:calc(11px * var(--cos-fs,1));line-height:1.65;color:var(--gray-500);background:var(--gray-50);border-left:3px solid var(--gray-300);border-radius:0 8px 8px 0;padding:8px 10px;margin-top:12px}
+.link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.link-btn{flex:1 1 120px;display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:calc(12px * var(--cos-fs,1));font-weight:700;text-align:center}
+.link-btn.primary{background:var(--primary);color:#fff}
+.link-btn.ghost{background:var(--primary-50);color:var(--primary);border:1px solid var(--primary-100)}
+.footer-note{margin:16px 12px 0;font-size:calc(10px * var(--cos-fs,1));line-height:1.7;color:var(--gray-400)}
+.error{padding:60px 24px;text-align:center;font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500)}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 22px);z-index:99999;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:100px;background:rgba(15,23,42,.9);color:#fff;font-size:calc(12px * var(--cos-fs,1));font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s;width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:600px){body{background:#E6EBEF}.page-wrap{box-shadow:0 0 30px rgba(15,23,42,.08)}}
+</style>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="detail-nav">
+    <a href="index.html?tab=explore&mode=company">‹ 公司库</a>
+    <b>公司详情</b>
+    <a href="index.html">首页</a>
+  </div>
+  <div id="app"><div class="error">正在读取公司资料…</div></div>
+</div>
+<div class="toast" id="co-toast" role="status" aria-live="polite"></div>
+<script src="company-data.js"></script>
+<script>
+var COMPANY=null, ZH_ITEMS=[], ZH_LOADING=false;
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function data(){return (window.CareerCompanyData&&Array.isArray(window.CareerCompanyData.companies))?window.CareerCompanyData.companies:[];}
+function industryName(id){var list=(window.CareerCompanyData&&window.CareerCompanyData.industries)||[];for(var i=0;i<list.length;i++){if(list[i].id===id)return list[i].name;}return id||'';}
+function dateText(s){if(!s)return '未标注';var p=String(s).split('-');return p.length>=3?p[0]+'.'+p[1]+'.'+p[2]:s;}
+function daysAgo(s){if(!s)return 9999;var t=new Date(String(s)+'T00:00:00').getTime();return isNaN(t)?9999:Math.floor((Date.now()-t)/86400000);}
+function verifyLabel(s){var d=daysAgo(s);if(d<=7)return {text:'已核实',cls:'ok'};if(d<=30)return {text:'近期核实',cls:'recent'};return {text:'待复核',cls:'stale'};}
+function fmtZhihuTime(t){if(!t)return '';try{return new Date(Number(t)*1000).toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});}catch(e){return '';}}
+function paragraphs(s){var parts=String(s||'').replace(/\r/g,'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);return parts.length?parts.map(function(p){return '<p>'+esc(p)+'</p>';}).join(''):'<p>'+esc(s||'')+'</p>';}
+
+/* 公司收藏：与「我的 → 收藏夹 → 公司」共用 cos_company_favs */
+var COMPANY_FAV_KEY='cos_company_favs', CO_TOAST_TIMER=null;
+function companyFavs(){
+  try{var raw=JSON.parse(localStorage.getItem(COMPANY_FAV_KEY)||'[]');return Array.isArray(raw)?raw:[];}catch(e){return [];}
+}
+function isCompanyFav(){
+  if(!COMPANY)return false;
+  var id=String(COMPANY.id||'');
+  return companyFavs().some(function(x){return x&&String(x.id)===id;});
+}
+function updateCompanyFavBtn(){
+  var btn=document.getElementById('company-fav-btn');
+  if(!btn)return;
+  var on=isCompanyFav();
+  btn.classList.toggle('on',on);
+  btn.textContent=on?'★ 已收藏':'☆ 收藏';
+  btn.setAttribute('aria-pressed',on?'true':'false');
+}
+function showCoToast(msg){
+  var el=document.getElementById('co-toast');
+  if(!el)return;
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(CO_TOAST_TIMER);
+  CO_TOAST_TIMER=setTimeout(function(){el.classList.remove('show');},1800);
+}
+function toggleCompanyFav(){
+  if(!COMPANY)return;
+  var id=String(COMPANY.id||'');
+  var list=companyFavs();
+  var idx=-1;
+  for(var i=0;i<list.length;i++){if(list[i]&&String(list[i].id)===id){idx=i;break;}}
+  var msg='';
+  if(idx>=0){
+    list.splice(idx,1);
+    msg='已取消收藏';
+  }else{
+    list.unshift({
+      id:id,
+      name:COMPANY.name||'',
+      en:COMPANY.en||'',
+      logoText:COMPANY.logoText||String(COMPANY.name||'公').slice(0,1),
+      color:COMPANY.color||'',
+      industry:COMPANY.industry||'',
+      industryName:industryName(COMPANY.industry),
+      companyType:COMPANY.companyType||'',
+      hq:COMPANY.hq||'',
+      savedAt:Date.now()
+    });
+    msg='已收藏到「我的 → 收藏夹 → 公司」';
+  }
+  try{localStorage.setItem(COMPANY_FAV_KEY,JSON.stringify(list));}catch(e){}
+  updateCompanyFavBtn();
+  showCoToast(msg);
+}
+
+function render(){
+  var id=new URLSearchParams(location.search).get('id');
+  var companies=data();
+  COMPANY=null;
+  for(var i=0;i<companies.length;i++){if(companies[i].id===id){COMPANY=companies[i];break;}}
+  if(!COMPANY){document.getElementById('app').innerHTML='<div class="error">没有找到这家公司<br><a href="index.html?tab=explore&mode=company">返回公司库</a></div>';return;}
+  var c=COMPANY;
+  var tags=(c.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('');
+  var jobs=(c.jobs||[]).map(function(j){
+    var v=verifyLabel(j.verifiedAt);
+    return '<div class="job">'+
+      '<div class="job-top"><div class="job-title">'+esc(j.title)+'</div><span class="kind '+(j.kind==='项目'?'project':'job')+'">'+esc(j.kind||'岗位')+'</span><span class="verify '+v.cls+'">'+v.text+'</span></div>'+
+      '<div class="job-meta"><span>'+esc(j.city||'城市未标注')+'</span><span>'+esc(j.jobType||'类型未标注')+'</span><span>核实于 '+esc(dateText(j.verifiedAt))+'</span></div>'+
+      (j.note?'<div class="job-note">'+esc(j.note)+'</div>':'')+
+      '<a class="job-link" href="'+esc(j.sourceUrl||'')+'" target="_blank" rel="noopener">打开官网核实 ↗</a>'+
+    '</div>';
+  }).join('');
+  if(!jobs)jobs='<div class="empty-card">暂未核实到公开岗位/项目。为了防止误导，这里不写“在招”或“不招”，请以公司招聘官网为准。</div>';
+  var culture=c.culture?('<div class="card"><p class="culture-text">'+esc(c.culture.text)+'</p><div class="source-line">来源：<a href="'+esc(c.culture.sourceUrl||'')+'" target="_blank" rel="noopener">'+esc(c.culture.sourceLabel||'公开来源')+'</a> · 这里只转述官方原文，不做主观推断 · 员工评价见下方知乎热议</div></div>'):'<div class="empty-card">暂无有来源的公司氛围表述。我们不写“氛围好/加班少”这类没有依据的判断。</div>';
+  var official=(c.officialSite?'<a class="link-btn ghost" href="'+esc(c.officialSite)+'" target="_blank" rel="noopener">公司官网 ↗</a>':'')+
+               (c.careersSite?'<a class="link-btn primary" href="'+esc(c.careersSite)+'" target="_blank" rel="noopener">'+esc(c.careersLabel||'招聘官网')+' ↗</a>':'')+
+               (c.campusSite&&c.campusSite!==c.careersSite?'<a class="link-btn ghost" href="'+esc(c.campusSite)+'" target="_blank" rel="noopener">'+esc(c.campusLabel||'校园招聘')+' ↗</a>':'');
+  document.getElementById('app').innerHTML=
+    '<div class="hero">'+
+      '<div class="hero-top"><div class="hero-logo" style="background:'+esc(c.color||'#0D5F59')+'">'+esc(c.logoText||c.name.slice(0,1))+'</div>'+
+        '<div class="hero-main"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-en">'+esc(c.en||'')+'</div></div>'+
+        '<button class="hero-fav" id="company-fav-btn" type="button" onclick="toggleCompanyFav()" aria-pressed="false" aria-label="收藏这家公司">☆ 收藏</button></div>'+
+      '<div class="hero-tags"><span class="tag primary">'+esc(industryName(c.industry))+'</span><span class="tag">'+esc(c.subindustry||'')+'</span>'+tags+'</div>'+
+      '<div class="hero-line"><b>一句话：</b>'+esc(c.intro||'')+'</div>'+
+    '</div>'+
+    '<div class="grid-stats">'+
+      '<div class="stat"><div class="stat-k">公司类型</div><div class="stat-v">'+esc(c.companyType||'未标注')+'</div></div>'+
+      '<div class="stat"><div class="stat-k">总部 / 主要城市</div><div class="stat-v">'+esc(c.hq||'未标注')+((c.cities||[]).filter(function(x){return x!==c.hq;}).length?' · '+esc((c.cities||[]).filter(function(x){return x!==c.hq;}).slice(0,2).join(' / ')):'')+'</div></div>'+
+      '<div class="stat"><div class="stat-k">规模</div><div class="stat-v">'+esc(c.size||'未标注')+'</div></div>'+
+      '<div class="stat"><div class="stat-k">招聘信息核实</div><div class="stat-v">'+esc(dateText(c.updatedAt||(window.CareerCompanyData&&window.CareerCompanyData.updatedAt)))+'</div></div>'+
+    '</div>'+
+    '<div class="section"><div class="section-h"><div class="section-title">招聘动态</div><div class="section-note">最近核实，不承诺实时</div></div>'+jobs+'<div class="muted" style="margin-top:8px">说明：只展示在官方页面实际看到的岗位/项目，并标注核实日期。超过 30 天会显示“待复核”；点开官网才是最终状态。</div></div>'+
+    '<div class="section"><div class="section-h"><div class="section-title">公司氛围（官方口径）</div><div class="section-note">官方自述，不等于员工评价</div></div>'+culture+'</div>'+
+    '<div class="section"><div class="section-h"><div class="section-title">知乎热议</div><div class="section-note">公开讨论，不代表定论</div></div><div id="zhihu-box"><div class="empty-card">正在加载相关讨论…</div></div></div>'+
+    '<div class="section"><div class="section-h"><div class="section-title">官方入口</div><div class="section-note">从这里去核实</div></div><div class="card"><div class="link-row">'+official+'</div><div class="muted" style="margin-top:10px">官网与招聘官网分开标注；遇到第三方导航页、过期岗位或打不开的页面，请以公司官方渠道为准。</div></div></div>'+
+    '<div class="footer-note">公司库 · '+((window.CareerCompanyData&&window.CareerCompanyData.companies||[]).length)+' 家<br>行业分类为「一级行业 + 二级赛道」，公司类型单独标注。岗位信息只做“最近核实快照”，不冒充实时招聘系统。</div>';
+  updateCompanyFavBtn();
+  loadZhihu();
+  /* 探索页公司卡右上角「知乎洞察」带 ?zh=1 进来：直接滚到知乎热议 */
+  if(/[?&]zh=1(?:&|$)/.test(location.search)){
+    setTimeout(function(){
+      var box=document.getElementById('zhihu-box');
+      if(!box)return;
+      var sec=box.closest('.section')||box;
+      var top=sec.getBoundingClientRect().top+window.scrollY-60;
+      var done=function(){ if(Math.abs(window.scrollY-top)>4)window.scrollTo(0,top); };
+      try{window.scrollTo({top:top,behavior:'smooth'});}catch(e){}
+      setTimeout(done,700);
+    },120);
+  }
+}
+
+function zhihuRelevant(it){
+  var c=COMPANY; if(!c)return false;
+  var title=String(it&&it.title||'').toLowerCase();
+  var names=[c.name,c.en].filter(Boolean).map(function(x){return String(x).toLowerCase();}).filter(function(x){return x.length>=2;});
+  for(var i=0;i<names.length;i++){ if(title.indexOf(names[i])>=0)return true; }
+  return false;
+}
+function loadZhihu(){
+  if(!COMPANY)return;
+  var box=document.getElementById('zhihu-box');
+  if(!box)return;
+  ZH_LOADING=true;
+  var q=COMPANY.name+' 工作体验';
+  fetch('/api/zhihu/community?q='+encodeURIComponent(q)+'&limit=8&sort=recommend')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      ZH_LOADING=false;
+      if(!d||!d.ok)throw new Error((d&&d.message)||'接口返回异常');
+      ZH_ITEMS=(d.items||[]).filter(zhihuRelevant);
+      renderZhihuList();
+    })
+    .catch(function(){
+      ZH_LOADING=false;
+      box.innerHTML='<div class="empty-card">暂时取不到知乎讨论。<br>不拿无关内容凑数，你可以稍后再试。</div>';
+    });
+}
+function renderZhihuList(){
+  var box=document.getElementById('zhihu-box');
+  if(!box)return;
+  if(!ZH_ITEMS.length){box.innerHTML='<div class="empty-card">没有找到相关的公开讨论。<br>这部分留空，不硬凑无关帖子。</div>';return;}
+  box.innerHTML=ZH_ITEMS.map(function(it,i){
+    var meta=[it.author,fmtZhihuTime(it.createTime),it.votes?it.votes+' 赞':''].filter(Boolean).join(' · ');
+    return '<div class="zhihu-card" onclick="openZhihu('+i+')" aria-label="'+esc(it.title)+'">'+
+      '<div class="zhihu-top"><div class="zhihu-avatar">'+(it.avatar?'<img src="'+esc(it.avatar)+'" alt="" loading="lazy">':'')+'</div><div class="zhihu-author">'+esc(it.author||'知乎用户')+'</div><div class="zhihu-votes">'+esc(it.votes||0)+' 赞</div></div>'+
+      '<div class="zhihu-title">'+esc(it.title||'')+'</div><div class="zhihu-ex">'+esc(it.text||'')+'</div></div>';
+  }).join('');
+}
+function openZhihu(i){
+  var it=ZH_ITEMS[i]; if(!it)return;
+  var box=document.getElementById('zhihu-box');
+  var meta=[it.author,fmtZhihuTime(it.createTime),it.votes?it.votes+' 赞':''].filter(Boolean).join(' · ');
+  box.innerHTML='<div class="zhihu-tools"><button class="zhihu-back" onclick="renderZhihuList()">‹ 返回讨论列表</button></div>'+
+    '<div class="zhihu-detail"><h3>'+esc(it.title||'')+'</h3><div class="meta">'+esc(meta)+'</div><div class="zhihu-body">'+paragraphs(it.text||'')+'</div>'+
+    '<div class="zhihu-excerpt-note">知乎开放接口只返回回答节选（通常一千字以内），上面是接口给到的全部内容，不是全文；图片、表格等格式不在其中。</div>'+
+    '<div class="link-row"><button class="link-btn ghost" onclick="renderZhihuList()">返回列表</button><a class="link-btn primary" href="'+esc(it.url||'')+'" target="_blank" rel="noopener">去知乎读完整原文 ↗</a></div></div>';
+  try{box.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+}
+render();
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>
+

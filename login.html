@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<script src="js/splash.js"></script>
+    <meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>登录 · Career OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <style>
+:root {
+    --primary: #0F766E; --primary-hover: #0D6B63; --primary-light: #14B8A6;
+    --primary-50: #F0FDFA; --primary-100: #CCFBF1;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1; --gray-400: #94A3B8; --gray-500: #64748B;
+    --gray-600: #475569; --gray-900: #0F172A;
+    --radius-md: 16px; --radius-sm: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center}
+.app{max-width:var(--cos-w,430px);width:100%;min-height:100vh;background:var(--gray-50);display:flex;flex-direction:column;position:relative}
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(248,250,252,0.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:56px;display:flex;align-items:center;padding:0 20px}
+.nav-back{display:flex;align-items:center;gap:6px;font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-500);background:none;border:none;font-family:inherit;cursor:pointer;transition:color .2s;padding:4px 0}
+.nav-back:active{color:var(--gray-900)}
+.nav-back svg{width:18px;height:18px}
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(15px * var(--cos-fs,1));font-weight:600;color:var(--gray-900)}
+.login-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 32px 30px;gap:14px}
+.login-logo{width:64px;height:64px;background:#fff;border:1px solid var(--primary-100);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(28px * var(--cos-fs,1));font-weight:800;box-shadow:0 8px 30px rgba(15,118,110,.2)}
+.login-title{font-size:calc(22px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);letter-spacing:-0.02em}
+.login-subtitle{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);margin-top:-16px}
+.login-form{width:100%;display:flex;flex-direction:column;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:calc(12px * var(--cos-fs,1));font-weight:500;color:var(--gray-500)}
+.form-input{width:100%;padding:12px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-family:inherit;background:var(--white);color:var(--gray-900);transition:border-color .2s;outline:none}
+.form-input:focus{border-color:var(--primary)}
+.btn-primary{width:100%;padding:13px 24px;background:linear-gradient(145deg,var(--primary),var(--primary-hover));color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.25);transition:all .2s;margin-top:8px}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{background:var(--gray-300);box-shadow:none;cursor:default}
+.btn-secondary{width:100%;padding:12px 24px;background:var(--white);color:var(--gray-600);border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-secondary:active{transform:scale(.97);border-color:var(--primary)}
+.login-tabs{width:100%;display:flex;gap:4px;padding:4px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:14px}
+.login-tab{flex:1;padding:9px 12px;border:none;border-radius:10px;background:transparent;font-family:inherit;font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);cursor:pointer;transition:all .2s}
+.login-tab.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(15,118,110,.18)}
+.login-tab:active{transform:scale(.97)}
+.is-hidden{display:none!important}
+.oauth-badge{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:100px;background:var(--gray-100);color:var(--gray-400);font-size:calc(10px * var(--cos-fs,1));font-weight:600;vertical-align:1px}
+.login-footer{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);text-align:center}
+.btn-guest{display:block;width:100%;margin-top:10px;padding:12px 24px;background:transparent;color:var(--gray-600);border:1.5px dashed var(--gray-300);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-guest:active{background:var(--gray-100)}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--gray-900);color:#fff;padding:10px 20px;border-radius:100px;font-size:calc(13px * var(--cos-fs,1));font-weight:500;z-index:99999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.login-wrap{animation:fadeIn .5s cubic-bezier(.22,1,.36,1) both}
+@media(min-width:431px){body{background:#E2E8F0}.app{box-shadow:0 0 80px rgba(0,0,0,.08)}}
+    </style>
+    <script>
+/* ============================================================
+   store.js | Career OS — 全局数据存储
+   ============================================================ */
+var Store = (function () {
+    var STORAGE_KEY = 'career_os_store';
+    var _defaults = { user: null, assessment: null, careerGoal: null, timeline: null, dailyTasks: null, portfolio: null };
+    var _data = {};
+    function _load() {
+        try { var raw = localStorage.getItem(STORAGE_KEY); _data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(_defaults)); }
+        catch (e) { _data = JSON.parse(JSON.stringify(_defaults)); }
+        for (var key in _defaults) { if (_data[key] === undefined) _data[key] = _defaults[key]; }
+    }
+    function _save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(_data)); } catch (e) { console.warn('[Store] localStorage 写入失败', e); } }
+    function _deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    _load();
+    return {
+        get: function (key) { if (key) return _data[key]; return _deepClone(_data); },
+        set: function (key, value) { _data[key] = value; _save(); },
+        batch: function (updates) { for (var key in updates) { if (updates.hasOwnProperty(key)) _data[key] = updates[key]; } _save(); },
+        clear: function () { _data = _deepClone(_defaults); _save(); },
+        remove: function (key) { _data[key] = _defaults[key] !== undefined ? _defaults[key] : null; _save(); },
+        hasAssessment: function () { return !!(_data.assessment && _data.assessment.code); },
+        hasCareerGoal: function () { return !!(_data.careerGoal && _data.careerGoal.length > 0); }
+    };
+})();
+
+/* ============================================================
+   router.js | Career OS — 页面跳转辅助函数
+   ============================================================ */
+var Router = (function () {
+    var BASE = '';
+    return {
+        go: function (page) { window.location.href = BASE + page; },
+        toIndex: function () { this.go('index.html'); },
+        toAssessment: function () { this.go('assessment.html'); },
+        toAiAnalysis: function () { this.go('ai-analysis.html'); },
+        toAiChat: function () { this.go('ai-chat.html'); },
+        toSettings: function () { this.go('settings.html'); },
+        toLogin: function () { this.go('login.html'); },
+        back: function () { window.history.back(); },
+        currentPage: function () { var path = window.location.pathname; var file = path.substring(path.lastIndexOf('/') + 1); return file.replace('.html', ''); }
+    };
+})();
+
+/* ============================================================
+   auth.js | Career OS — 认证模块
+   本地账号原型：账号与密码哈希保存在本机，正式版替换为 OAuth / Supabase Auth
+   ============================================================ */
+var Auth = (function () {
+    function session() {
+        try { return (window.COSStorage && COSStorage.getSession) ? COSStorage.getSession() : null; }
+        catch (e) { return null; }
+    }
+    return {
+        isLoggedIn: function () {
+            var s = session();
+            if (s && s.mode === 'account') return true;
+            return !!(Store && Store.get('user') && !(window.COS_RUNTIME && window.COS_RUNTIME.demo));
+        },
+        getUser: function () {
+            var s = session();
+            if (s && s.mode === 'account') {
+                var list = (window.COSStorage && COSStorage.getAccounts) ? COSStorage.getAccounts() : [];
+                for (var i = 0; i < list.length; i++) if (list[i].id === s.userId) return list[i];
+            }
+            return Store ? Store.get('user') : null;
+        },
+        login: function (userData) { if (Store) Store.set('user', userData); },
+        logout: function () { if (Store) Store.set('user', null); },
+        requireLogin: function () { if (!this.isLoggedIn()) { if (typeof Router !== 'undefined') Router.toLogin(); return false; } return true; }
+    };
+})();
+    </script>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+<script src="js/oauth-config.js"></script>
+</head>
+<body>
+<div class="app">
+    <nav class="top-nav">
+        <button class="nav-back" onclick="if(typeof Router!=='undefined'){Router.back();}else{window.history.back();}" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>返回</span>
+        </button>
+        <span class="nav-title">登录</span>
+    </nav>
+    <div class="login-wrap">
+        <div class="login-logo"><img src="assets/logo-mark.png?v=3" alt="" width="52" height="52" style="display:block;width:52px;height:52px"></div>
+        <div class="login-title">欢迎回到 Career OS</div>
+        <div class="login-subtitle" id="authSubtitle">登录以保存你的职业规划数据</div>
+        <div class="login-tabs" role="tablist" aria-label="登录或注册">
+            <button class="login-tab active" id="tabLogin" type="button" role="tab" aria-selected="true" onclick="setAuthMode('login')">登录</button>
+            <button class="login-tab" id="tabRegister" type="button" role="tab" aria-selected="false" onclick="setAuthMode('register')">注册</button>
+        </div>
+        <form class="login-form" onsubmit="handleAuth(event)">
+            <div class="form-group is-hidden" id="nameGroup">
+                <label class="form-label">昵称</label>
+                <input class="form-input" id="registerName" type="text" placeholder="怎么称呼你" maxlength="20" autocomplete="nickname">
+            </div>
+            <div class="form-group">
+                <label class="form-label">邮箱</label>
+                <input class="form-input" id="loginEmail" type="email" placeholder="your@email.com" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">密码</label>
+                <input class="form-input" id="loginPwd" type="password" placeholder="至少 6 位" required autocomplete="current-password">
+            </div>
+            <div class="form-group is-hidden" id="confirmGroup">
+                <label class="form-label">确认密码</label>
+                <input class="form-input" id="confirmPwd" type="password" placeholder="再输入一次" autocomplete="new-password">
+            </div>
+            <button class="btn-primary" id="authSubmit" type="submit">登 录</button>
+        </form>
+        <button class="btn-secondary" id="oauthBtn" type="button" onclick="handleZhihuOAuth()">知乎账号登录<span class="oauth-badge" id="oauthBadge">待配置</span></button>
+        <button class="btn-guest" id="guestBtn" type="button" onclick="enterGuest()">先逛逛 · 游客模式</button>
+        <div class="login-footer" id="authFooter">本地账号原型 · 数据仅保存在这台设备</div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function showToast(msg){
+    var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2200);
+}
+var AUTH_MODE='login';
+var AUTH_BUSY=false;
+var ACCOUNTS_KEY='cos_accounts_v1';
+var SESSION_KEY='cos_session_v1';
+
+function setAuthMode(mode){
+    AUTH_MODE=(mode==='register')?'register':'login';
+    var isReg=AUTH_MODE==='register';
+    document.getElementById('tabLogin').classList.toggle('active',!isReg);
+    document.getElementById('tabRegister').classList.toggle('active',isReg);
+    document.getElementById('tabLogin').setAttribute('aria-selected',String(!isReg));
+    document.getElementById('tabRegister').setAttribute('aria-selected',String(isReg));
+    document.getElementById('nameGroup').classList.toggle('is-hidden',!isReg);
+    document.getElementById('confirmGroup').classList.toggle('is-hidden',!isReg);
+    var oauthBtn=document.getElementById('oauthBtn');
+    if(oauthBtn)oauthBtn.classList.toggle('is-hidden',isReg);
+    document.getElementById('authSubmit').textContent=isReg?'注 册':'登 录';
+    document.getElementById('authSubtitle').textContent=isReg?'创建一个本地账号，保存你的职业规划数据':'登录以保存你的职业规划数据';
+    var footerText=isReg?'本地账号原型 · 密码只保存在这台设备':'本地账号原型 · 数据仅保存在这台设备';
+    if(!window.isSecureContext)footerText='本地账号原型 · 当前 HTTP 访问，密码强度有限';
+    document.getElementById('authFooter').textContent=footerText;
+    document.getElementById('loginPwd').autocomplete=isReg?'new-password':'current-password';
+    if(isReg)document.getElementById('registerName').focus();
+    else document.getElementById('loginEmail').focus();
+}
+function setBusy(on){
+    AUTH_BUSY=!!on;
+    var b=document.getElementById('authSubmit');
+    if(!b)return;
+    b.disabled=!!on;
+    if(on){b._old=b.textContent;b.textContent='处理中…';}
+    else if(b._old){b.textContent=b._old;b._old='';}
+}
+function readAccounts(){
+    if(!window.COSStorage||!COSStorage.getAccounts)return [];
+    var list=COSStorage.getAccounts();
+    return Array.isArray(list)?list:[];
+}
+function findAccount(email){
+    email=String(email||'').trim().toLowerCase();
+    var list=readAccounts();
+    for(var i=0;i<list.length;i++){if(String(list[i].email||'').toLowerCase()===email)return list[i];}
+    return null;
+}
+function randomSalt(){
+    try{
+        var a=new Uint8Array(16);crypto.getRandomValues(a);
+        return Array.prototype.map.call(a,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');
+    }catch(e){return String(Date.now())+Math.random().toString(16).slice(2,10);}
+}
+function simpleHash(text){
+    var h=2166136261;
+    for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=(h*16777619)>>>0;}
+    return ('00000000'+h.toString(16)).slice(-8);
+}
+function hashPassword(password,salt){
+    var text=String(salt)+'|'+String(password);
+    try{
+        if(window.crypto&&crypto.subtle&&window.isSecureContext&&typeof TextEncoder!=='undefined'){
+            var bytes=new TextEncoder().encode(text);
+            return crypto.subtle.digest('SHA-256',bytes).then(function(buf){
+                var arr=new Uint8Array(buf),hex='';
+                for(var i=0;i<arr.length;i++)hex+=('0'+arr[i].toString(16)).slice(-2);
+                return 'sha256:'+hex;
+            });
+        }
+    }catch(e){}
+    return Promise.resolve('local:'+simpleHash(text));
+}
+function seedAccountData(account){
+    var prefix='user:'+account.id+'::';
+    var storeKey=prefix+'career_os_store';
+    var defaults={user:null,assessment:null,careerGoal:null,timeline:null,dailyTasks:null,portfolio:null};
+    var data=null;
+    try{var raw=COSStorage.globalGetItem(storeKey);data=raw?JSON.parse(raw):null;}catch(e){}
+    if(!data||typeof data!=='object')data=defaults;
+    for(var k in defaults){if(data[k]===undefined)data[k]=defaults[k];}
+    data.user={id:account.id,name:account.name,email:account.email};
+    COSStorage.globalSetItem(storeKey,JSON.stringify(data));
+
+    var profileKey=prefix+'cos_profile_data';
+    var profile=null;
+    try{var pRaw=COSStorage.globalGetItem(profileKey);profile=pRaw?JSON.parse(pRaw):null;}catch(e){}
+    if(!profile||typeof profile!=='object'){
+        profile={name:account.name||'',school:'',major:'',grade:'',banner:'default',avatar:'letter',avatarColor:'#0F766E',avatarColor2:'#2FA37F',bio:'',identity:'student',company:''};
+        COSStorage.globalSetItem(profileKey,JSON.stringify(profile));
+    }
+}
+function activateAccount(account, isNew){
+    COSStorage.setSession({mode:'account',userId:account.id,email:account.email,name:account.name,updatedAt:new Date().toISOString()});
+    seedAccountData(account);
+    try{sessionStorage.removeItem('cos_demo_session');}catch(e){}
+    showToast('✓ 已进入你的账号');
+    setTimeout(function(){
+        if(isNew){window.location.replace('onboarding-profile.html?from=register');return;}
+        /* 老账号但资料还是空的，也先补一次基础资料 */
+        if(!accountHasProfile(account)){window.location.replace('onboarding-profile.html?from=login');return;}
+        if(typeof Router!=='undefined'){Router.toIndex();}else{window.location.href='index.html';}
+    },650);
+}
+function accountHasProfile(account){
+    try{
+        var raw=COSStorage.globalGetItem('user:'+account.id+'::cos_profile_data');
+        var p=raw?JSON.parse(raw):null;
+        return !!(p&&p.profileCompletedAt);
+    }catch(e){return true;}
+}
+/* 游客模式：不建账号，只记一个游客会话，同样先进基础资料页 */
+function enterGuest(){
+    if(!window.COSStorage||!COSStorage.setSession){showToast('游客模式需要通过本地服务打开');return;}
+    COSStorage.setSession({mode:'guest',updatedAt:new Date().toISOString()});
+    try{sessionStorage.removeItem('cos_demo_session');}catch(e){}
+    showToast('已进入游客模式');
+    setTimeout(function(){window.location.replace('onboarding-profile.html?from=guest');},500);
+}
+function handleAuth(e){
+    e.preventDefault();
+    if(AUTH_BUSY)return;
+    if(!window.COSStorage||!COSStorage.getAccounts){showToast('账号功能需要通过本地服务打开');return;}
+    var email=document.getElementById('loginEmail').value.trim();
+    var pwd=document.getElementById('loginPwd').value;
+    if(!email||!pwd){showToast('请填写邮箱和密码');return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('邮箱格式不正确');return;}
+    if(pwd.length<6){showToast('密码至少需要 6 位');return;}
+    if(AUTH_MODE==='register'){
+        var name=document.getElementById('registerName').value.trim();
+        var confirm=document.getElementById('confirmPwd').value;
+        if(!name){showToast('给自己起个昵称');return;}
+        if(pwd!==confirm){showToast('两次输入的密码不一致');return;}
+        if(findAccount(email)){showToast('这个邮箱已经注册，请直接登录');return;}
+        setBusy(true);
+        var salt=randomSalt();
+        hashPassword(pwd,salt).then(function(hash){
+            var accounts=readAccounts();
+            if(findAccount(email))throw new Error('这个邮箱已经注册，请直接登录');
+            var account={id:'u_'+Date.now()+'_'+Math.random().toString(16).slice(2,8),name:name,email:email,salt:salt,pass:hash,algo:hash.indexOf('sha256:')===0?'sha256':'local',createdAt:new Date().toISOString()};
+            accounts.push(account);
+            if(!COSStorage.setAccounts(accounts))throw new Error('保存账号失败，请检查浏览器存储');
+            setBusy(false);
+            activateAccount(account, true);
+        }).catch(function(err){setBusy(false);showToast(err&&err.message?err.message:'注册失败，请稍后重试');});
+        return;
+    }
+    var account=findAccount(email);
+    if(!account){showToast('本地没有这个账号，请先注册');return;}
+    setBusy(true);
+    hashPassword(pwd,account.salt).then(function(hash){
+        if(hash!==account.pass)throw new Error('邮箱或密码不正确');
+        setBusy(false);
+        activateAccount(account);
+    }).catch(function(err){setBusy(false);showToast(err&&err.message?err.message:'登录失败，请稍后重试');});
+}
+function initOAuthUI(){
+    if(!window.isSecureContext){
+        var footer=document.getElementById('authFooter');
+        if(footer)footer.textContent='本地账号原型 · 当前 HTTP 访问，密码强度有限';
+    }
+    var badge=document.getElementById('oauthBadge');
+    var btn=document.getElementById('oauthBtn');
+    if(!badge||!window.COSOAuth)return;
+    if(COSOAuth.isConfigured('zhihu')){
+        badge.textContent='已就绪';
+        if(btn)btn.title='使用知乎账号登录';
+    }else{
+        badge.textContent='待配置';
+        if(btn)btn.title='知乎 OAuth 需要等赛道开放后再配置，当前仍不可用';
+    }
+}
+function handleZhihuOAuth(){
+    if(!window.COSOAuth||!COSOAuth.isConfigured('zhihu')){
+        showToast('知乎 OAuth 需要等赛道开放后配置 App ID 和回调地址；当前仍不可用，请使用邮箱登录或注册');
+        return;
+    }
+    if(!COSOAuth.start('zhihu'))showToast('OAuth 启动失败，请检查配置');
+}
+initOAuthUI();
+/* 没有任何会话时，登录页就是起点，左上角返回无处可去，直接隐藏（避免退回已注销的状态） */
+(function(){
+    var s=null;try{s=window.COSStorage?COSStorage.getSession():null;}catch(e){}
+    if(!s){var b=document.querySelector('.nav-back');if(b)b.style.display='none';}
+})();
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>
+

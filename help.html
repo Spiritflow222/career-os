@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Career OS · 帮助与客服</title>
+<style>
+:root{--primary:#0F766E;--primary-50:#F0FDFA;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-900:#0F172A;--amber:#F59E0B;--rose:#E11D48;--radius-sm:10px;--radius-md:16px;--radius-lg:22px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{max-width:var(--cos-w,430px);margin:0 auto;min-height:100vh;background:var(--gray-50);position:relative}
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(248,250,252,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);height:56px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid var(--gray-100)}
+.back-btn{width:32px;height:32px;border-radius:50%;background:var(--gray-100);border:none;display:flex;align-items:center;justify-content:center;color:var(--gray-600);cursor:pointer;flex-shrink:0}
+.back-btn svg{width:17px;height:17px}
+.nav-title{font-size:calc(15px * var(--cos-fs,1));font-weight:600;letter-spacing:-.01em}
+.page{padding:16px 18px 60px}
+
+h1{font-size:calc(18px * var(--cos-fs,1));font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.meta{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-bottom:14px;line-height:1.7}
+
+.search-wrap{position:relative;margin-bottom:14px}
+.search-input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-family:inherit;background:#fff;color:var(--gray-900);outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--primary)}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--gray-400);pointer-events:none}
+.search-empty{display:none;font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);background:#fff;border:1px dashed var(--gray-200);border-radius:var(--radius-sm);padding:14px;text-align:center;margin-bottom:14px}
+
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.quick-item{background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-sm);padding:11px 12px;cursor:pointer;transition:all .15s}
+.quick-item:active{transform:scale(.97)}
+.quick-item b{display:block;font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);margin-bottom:3px;line-height:1.45}
+.quick-item span{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);line-height:1.5}
+
+.sect-title{font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-400);letter-spacing:.04em;margin:18px 0 8px;padding-left:2px}
+
+.faq-group{background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-md);margin-bottom:9px;overflow:hidden}
+.g-head{display:flex;align-items:center;gap:9px;padding:13px 14px;cursor:pointer;user-select:none}
+.g-ico{width:26px;height:26px;border-radius:8px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:calc(13px * var(--cos-fs,1));font-weight:700;flex-shrink:0}
+.g-name{flex:1;font-size:calc(14px * var(--cos-fs,1));font-weight:600}
+.g-count{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400)}
+.g-arrow{width:14px;height:14px;color:var(--gray-400);transition:transform .25s;flex-shrink:0}
+.faq-group.open .g-arrow{transform:rotate(180deg)}
+.g-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-group.open .g-body{max-height:1600px}
+.q-item{border-top:1px solid var(--gray-100);padding:12px 14px;cursor:pointer}
+.q-title{display:flex;align-items:flex-start;gap:8px;font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);line-height:1.55}
+.q-plus{width:13px;height:13px;color:var(--gray-400);flex-shrink:0;margin-top:3px;transition:transform .2s}
+.q-item.open .q-plus{transform:rotate(45deg)}
+.q-body{display:none;font-size:calc(13px * var(--cos-fs,1));line-height:1.85;color:var(--gray-500);padding:9px 0 2px 21px}
+.q-item.open .q-body{display:block}
+.q-body b{color:var(--gray-900);font-weight:600}
+.q-body code{background:var(--gray-100);border-radius:4px;padding:1px 4px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600)}
+.q-body ol,.q-body ul{margin:6px 0 2px;padding-left:16px}
+.q-body li{margin-bottom:3px}
+
+.form-card{background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:16px 15px;margin-top:16px}
+.form-card h2{font-size:calc(15px * var(--cos-fs,1));font-weight:700;margin-bottom:4px}
+.form-card p.sub{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);line-height:1.65;margin-bottom:13px}
+.type-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.type-chip{padding:6px 11px;border-radius:99px;border:1px solid var(--gray-200);background:var(--gray-50);font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);cursor:pointer;font-family:inherit;transition:all .15s}
+.type-chip.on{background:var(--primary-50);border-color:var(--primary);color:var(--primary);font-weight:600}
+textarea{width:100%;min-height:104px;resize:vertical;padding:11px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-family:inherit;line-height:1.7;color:var(--gray-900);background:var(--gray-50);outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--primary);background:#fff}
+.counter{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);text-align:right;margin:4px 2px 10px}
+        .fb-consent{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-500);line-height:1.65;margin:2px 2px 10px;padding:8px 10px;background:var(--gray-50);border-radius:8px}
+        .fb-consent a{color:var(--primary);text-decoration:none}
+input.contact{width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-family:inherit;color:var(--gray-900);background:var(--gray-50);outline:none;margin-bottom:12px;transition:border-color .2s}
+input.contact:focus{border-color:var(--primary);background:#fff}
+.submit-btn{width:100%;padding:12px;border:none;border-radius:var(--radius-sm);background:var(--gray-900);color:#fff;font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .15s}
+.submit-btn:active{transform:scale(.98)}
+.submit-btn:disabled{background:var(--gray-200);color:var(--gray-400)}
+.result{display:none;margin-top:12px;padding:12px;border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));line-height:1.75}
+.result.ok{display:block;background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+.result.err{display:block;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
+.result .idline{font-family:ui-monospace,Menlo,monospace;font-size:calc(12px * var(--cos-fs,1));opacity:.8;display:block;margin-top:5px}
+.copy-btn{display:none;margin-top:9px;padding:8px 12px;border:1px solid var(--gray-300,#CBD5E1);border-radius:8px;background:#fff;color:var(--gray-600);font-size:calc(12px * var(--cos-fs,1));font-family:inherit;cursor:pointer}
+
+.other-way{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:12px 13px;font-size:calc(12px * var(--cos-fs,1));line-height:1.8;color:#7C5A12;margin-top:14px}
+.other-way b{color:#92400E}
+.file-note{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--radius-sm);padding:11px 12px;font-size:calc(12px * var(--cos-fs,1));line-height:1.75;color:#1E40AF;margin-bottom:12px}
+.file-note b{color:#1D4ED8}
+
+.links{display:flex;gap:8px;margin-top:18px}
+.link-item{flex:1;text-align:center;background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-sm);padding:11px 6px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);text-decoration:none}
+.link-item:active{background:var(--gray-50)}
+.foot{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);line-height:1.8;text-align:center;padding:16px 8px 0}
+@media(min-width:431px){body{background:#E2E8F0}.app{box-shadow:0 0 80px rgba(0,0,0,.08)}}
+</style>
+<script>
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app">
+<nav class="top-nav">
+    <button class="back-btn" onclick="goBack()" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="nav-title">帮助与客服</div>
+</nav>
+
+<div class="page">
+    <h1>有什么可以帮你？</h1>
+    <div class="meta">先找找下面有没有答案；确实没有，就在页面底部留个言。</div>
+
+    <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-input" id="faqSearch" type="search" placeholder="输入关键词，比如「数据」「额度」「课程」" oninput="filterFaq(this.value)" autocomplete="off">
+    </div>
+    <div class="search-empty" id="searchEmpty">没有匹配的问题。换个说法试试，或者直接往下留言。</div>
+
+    <div class="quick" id="quickRow">
+        <div class="quick-item" onclick="jumpTo('q-data')"><b>我的数据会丢吗</b><span>存在哪里、换设备怎么办</span></div>
+        <div class="quick-item" onclick="jumpTo('q-demo')"><b>「演示构想」什么意思</b><span>哪些是真的，哪些是示意</span></div>
+        <div class="quick-item" onclick="jumpTo('q-quota')"><b>AI 说额度用完了</b><span>每天能用多少次</span></div>
+        <div class="quick-item" onclick="jumpTo('q-course')"><b>课程点开没内容</b><span>为什么跳到别的平台</span></div>
+    </div>
+
+    <div class="sect-title">常见问题</div>
+
+    <!-- 1 开始使用 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">1</div>
+            <div class="g-name">开始使用</div>
+            <div class="g-count">4 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" id="q-start" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>第一次进来，该按什么顺序用？</span></div>
+                <div class="q-body">建议从首页的 <b>新手主线</b> 开始：先选定目标（测评推荐、岗位库、自定义目标都可以），再拆阶段、设今日任务、上传一份证据，最后用 AI 理方向 / 真相核查 / 岗位竞争力。主线会按 7 步展开；没定目标时首页会先展示新手引导，不再是一片空白。<br>想先随便逛逛也行：底部「探索」里放着职业探索、岗位库与课程，「准备」里放着简历作品集、求职管理、面试题库，「社区」是只读内容流——这几块互不阻塞。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>职业目标怎么定？能改吗？</span></div>
+                <div class="q-body">三种入口都可以：测评结果里的推荐职业、岗位库里的岗位、自定义目标。选定后目标<b>随时可以换</b>，换掉之后首页任务会跟着重算；旧的完成记录不会自动搬到新目标上，切之前心里有数就行。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>字号太小，看着累</span></div>
+                <div class="q-body">设置 → 通用设置 → 字体大小，三档（小 / 标准 / 大）。选择会记在本机，密码页、隐私政策页、关于页也会跟着变。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>能不能导成 App 装到手机上？</span></div>
+                <div class="q-body">这一版是网页，手机上用浏览器打开链接就能用，会自动适配宽度。真正的安装包（APK / 应用商店上架）还没做，属于后续规划；不过它已经是一个可安装的网页应用，在手机浏览器里选「添加到主屏幕」，就能像 App 一样从桌面图标打开。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 AI 与简历诊断 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">2</div>
+            <div class="g-name">AI 对话与简历诊断</div>
+            <div class="g-count">5 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" id="q-quota" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>提示「今天的额度用完了」是怎么回事？</span></div>
+                <div class="q-body">AI 直答优先走<b>知乎开放平台</b>，额度每天 100 次、全站共享。额度用完或知乎不可用时，会切到<b>智谱免费文本模型</b>；模型也失败才退回本地兜底回答。第二天额度恢复。<br>另外<b> PDF 解析另有每天 10 次</b>，用完后当天不再解析新 PDF，改天恢复。<br>另外同一个人 <b>1 分钟最多 6 次</b>，连点太快会提示"说话太快了，歇一分钟再问"——这是保护额度，不是出错。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>能上传什么附件？有大小限制吗？</span></div>
+                <div class="q-body">支持 <b>PDF / Word(.docx) / TXT / MD / 图片</b>。<br>文件最大 15MB，图片最大 6MB，单条提问建议控制在 20000 字以内（超长会被服务端拒绝）；旧版 <code>.doc</code> 读不了，请另存为 .docx 或 PDF。<br>扫描件那种"整页是图片"的 PDF 可能提取不到文字，改传图片让它读图。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>简历诊断会读我上传的简历吗？</span></div>
+                <div class="q-body">会读你<b>在当前设备上保存的简历</b>：诊断时取最新一版，如果存了上一版，还会做一次对比（哪些地方改了、改后是更好还是更弱）。简历内容不会存到服务器，只在诊断那一刻发给模型。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>AI 说的不靠谱怎么办？</span></div>
+                <div class="q-body">它是<b>辅助判断</b>，不是结论。位置描述、行业信息这类会变的事实，建议以原文和招聘 JD 为准。<br>产品里的测评分数、任务拆解、职业画像都是写死的规则算出来的，不是模型编的，这两类结果可以放心参考。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>为什么有的回答像模板？</span></div>
+                <div class="q-body">额度耗尽、网络断开、上游超时时，页面会退回一段<b>预制回答</b>，保证你不至于对着空白。看到内容明显在打太极，多半就是退回状态，刷新或过一会儿再问即可。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 简历 / 作品集 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">3</div>
+            <div class="g-name">简历 · 作品集 · 经历</div>
+            <div class="g-count">3 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>简历能导出成 Word / PDF 吗？</span></div>
+                <div class="q-body">这一版只能<b>在页面内编辑和预览</b>，还没有"一键导出成文件"。想要文件版本，可以先在设置里导出全部数据（JSON），再把内容粘到 Word 里排版。导出功能在后续计划里。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>作品集和证书要填什么？</span></div>
+                <div class="q-body">作品集填<b>项目名 + 你的角色 + 一句话结果</b>最有效，链接可以附上；证书填名称、发证方、时间。这些内容会进入"能力差距"的评估，填得越具体，差距诊断越准。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>投递记录和面试题库怎么用？</span></div>
+                <div class="q-body">求职管理里按公司记投递状态（已投 / 面试 / Offer / 结束），面试题库按岗位给你常见问题，答完可以存自己的答案版本，方便面试前翻一遍。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 课程 导师 会员 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">4</div>
+            <div class="g-name">课程 · 导师 · 会员</div>
+            <div class="g-count">4 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" id="q-course" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>课程点开为什么跳到别的平台？</span></div>
+                <div class="q-body">因为课程<b>本来就不是我们做的</b>——这些课在 Coursera、B 站、极客时间等平台上。Career OS 只负责按你的目标推荐"该学哪门"，点「去平台学习」会打开对应平台的搜索结果页。<br>链到平台搜索页而不是具体课程页，是为了避免课程下架后变成死链。</div>
+            </div>
+            <div class="q-item" id="q-demo" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>「演示构想」这个标签是什么意思？</span></div>
+                <div class="q-body">意思是<b>这一块还不是真功能，只是把界面和流程做出来给你看</b>。目前有两处：<br><ul><li><b>1v1 导师</b>：8 位导师是示例人物，预约不会真的发生</li><li><b>会员中心</b>：页面保留但<b>本版不开放入口</b>（首页「我的」里已隐藏），价格与支付流程仍是示意，<b>没有接支付通道，任何操作都不会扣款</b></li></ul>除此之外的能力（测评、任务、简历、课程索引、AI 对话、社区内容）都是真能用的。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>会员真的会扣钱吗？</span></div>
+                <div class="q-body"><b>不会。</b>本版不开放会员入口，也没有接任何支付通道，页面上的"开通/续费"只是界面流程，点了不产生真实交易，也不会改变你的账号状态。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>社区里的内容是谁写的？</span></div>
+                <div class="q-body">社区板块<b>只展示</b>通过<b>知乎开放平台</b>获取的公开问答与评论，标注作者与来源，点进去可到原文；<b>不开放注册、发帖、评论与点赞</b>。站内的发帖页仅作为界面示例保留，按钮为「暂不开放」，不会向公共社区发布任何内容。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5 账号与数据 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">5</div>
+            <div class="g-name">账号与数据</div>
+            <div class="g-count">5 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" id="q-data" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>我的数据存在哪？会丢吗？</span></div>
+                <div class="q-body">默认只存在<b>你这个浏览器</b>里（localStorage），不会整包上传服务器。使用 AI 对话或简历诊断时，会把当前问题、目标岗位、必要的个人资料、长期记忆、目标拆解、准备现状摘要、职业成长记录摘要和最近对话发给模型；简历诊断还会发选中的简历文本。因此有几种情况会"丢"：换浏览器、换设备、清除站点数据、用无痕窗口。<br>想留档就先到 <b>设置 → 数据导出功能</b> 存一份 JSON。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>换手机 / 换电脑怎么接着用？</span></div>
+                <div class="q-body">目前<b>没有云端同步</b>，数据不会自动跟着账号走。跨设备只能手动搬：旧设备在 <b>设置 → 数据导出功能</b> 存 JSON；新设备在 <b>设置 → 数据导入（恢复）</b> 选择该 JSON。导入会恢复数据键、覆盖同名数据，并一并恢复文件里其他账号的数据键；<b>账号索引和登录会话不会恢复</b>，避免盖掉新设备上的账号。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>手机号、邮箱、密码哪些能改？</span></div>
+                <div class="q-body">这是<b>本地账号原型</b>，不是云端账号体系。密码可以在 <b>设置 → 账号管理 → 登录密码修改</b> 里改（至少 6 位）；邮箱目前只读；手机号绑定未开放，需要短信通道与后端支持。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>注销了还能恢复吗？</span></div>
+                <div class="q-body"><b>不能。</b>注销只删除当前身份：登录态只删当前账号，游客态只删游客数据，本机其他账号会保留；清除浏览器站点数据才会清空整站。无论哪种，删完都无法恢复，想留底稿一定先导出 JSON。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>深色模式在哪？</span></div>
+                <div class="q-body">这一版<b>没有深色模式</b>，设置里那个开关已经去掉了——之前它只是个开关，不会真的换色，留着会误导。全站换主题涉及十几个页面的配色，排进后续版本。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 关于这个作品 -->
+    <div class="faq-group" data-group>
+        <div class="g-head" onclick="toggleGroup(this)">
+            <div class="g-ico">6</div>
+            <div class="g-name">关于这个作品</div>
+            <div class="g-count">3 个问题</div>
+            <svg class="g-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="g-body">
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>这是什么产品？收费吗？</span></div>
+                <div class="q-body">Career OS 是知乎黑客松 S3 的参赛作品，一个帮大学生把"职业迷茫"拆成"今天做什么"的工具。<b>不收费、不卖课、不导流</b>。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>哪些是 AI 做的？</span></div>
+                <div class="q-body">界面代码、部分文案由 AI 编程助手辅助完成；信息架构、用户画像、七条行为心理学机制、界面视觉来自作者先做的设计文档。<br>更完整的披露在 <b>「关于 Career OS」</b> 页的「AI 使用声明」一节。</div>
+            </div>
+            <div class="q-item" data-q>
+                <div class="q-title" onclick="toggleQ(this)"><svg class="q-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>发现 bug / 想提建议，怎么联系？</span></div>
+                <div class="q-body">就在下面这个框里写。<b>留言会真的提交到产品服务器</b>，并带上提交页面、浏览器信息和产品版本；正文与选填联系方式会保存，作者看得到。服务器最多保留 800 条，超出后自动删除最旧记录。如果提交失败（服务器不在线），页面会给你一个"复制内容"按钮，你可以粘到别处发给作者。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 留言 -->
+    <div class="form-card" id="feedbackForm">
+        <h2>留言给作者</h2>
+        <p class="sub">说清"你在哪一步、看到什么、期望什么"，比"有个 bug"有用一百倍。</p>
+
+        <div class="type-row" id="typeRow">
+            <button class="type-chip on" data-type="bug" onclick="pickType(this)">问题反馈</button>
+            <button class="type-chip" data-type="idea" onclick="pickType(this)">功能建议</button>
+            <button class="type-chip" data-type="demo" onclick="pickType(this)">演示构想</button>
+            <button class="type-chip" data-type="other" onclick="pickType(this)">其他</button>
+        </div>
+
+        <textarea id="fbContent" placeholder="例如：在「简历诊断」上传 PDF 后一直转圈，等了两分钟没反应。用 Chrome，手机是安卓。" maxlength="1000" oninput="updateCount()"></textarea>
+        <div class="counter"><span id="fbCount">0</span> / 1000</div>
+        <input class="contact" id="fbContact" type="text" placeholder="想让你回我？留个联系方式（可不填）" maxlength="80">
+        <div class="fb-consent">提交即表示你已阅读并同意《<a href="privacy.html">隐私政策</a>》第 9 节：留言正文、选填的联系方式与提交时间会写入作者自己的服务器，仅用于定位问题与评估建议，不会用于广告或对外共享。</div>
+        <button class="submit-btn" id="fbSubmit" onclick="submitFeedback()">提交留言</button>
+
+        <div class="result" id="fbResult"></div>
+        <button class="copy-btn" id="fbCopy" onclick="copyFeedback()">复制这段内容</button>
+    </div>
+
+    <div class="other-way">
+        <b>留言去哪儿了？</b>它会写到作者部署的那台服务器上，作者在自己的后台（不是这个页面）能看到，并按类型跟进。这里不会自动回复你；想收回复就把联系方式留下。
+    </div>
+
+    <div class="links">
+        <a class="link-item" href="privacy.html">隐私政策</a>
+        <a class="link-item" href="about.html">关于 Career OS</a>
+        <a class="link-item" href="settings.html">回到设置</a>
+    </div>
+
+    <div class="foot">Career OS · 帮助与客服</div>
+</div>
+</div>
+
+<script>
+var FB_TYPE = 'bug';
+
+function goBack(){
+    if(document.referrer&&document.referrer.indexOf('settings')>-1){history.back();}
+    else{location.href='settings.html';}
+}
+
+/* ── FAQ 展开/收起 ── */
+function toggleGroup(head){
+    var g = head.parentNode;
+    var was = g.classList.contains('open');
+    var all = document.querySelectorAll('[data-group]');
+    for(var i=0;i<all.length;i++){ all[i].classList.remove('open'); }
+    if(!was) g.classList.add('open');
+}
+function toggleQ(title){
+    var item = title.parentNode;
+    item.classList.toggle('open');
+}
+function jumpTo(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var group = el.closest('[data-group]');
+    var all = document.querySelectorAll('[data-group]');
+    for(var i=0;i<all.length;i++){ all[i].classList.remove('open'); }
+    if(group) group.classList.add('open');
+    el.classList.add('open');
+    setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); }, 120);
+}
+
+/* ── FAQ 搜索（只在标题和答案里找词） ── */
+function filterFaq(kw){
+    kw = (kw||'').trim().toLowerCase();
+    var groups = document.querySelectorAll('[data-group]');
+    var shown = 0;
+    for(var i=0;i<groups.length;i++){
+        var g = groups[i];
+        var items = g.querySelectorAll('[data-q]');
+        var visibleInGroup = 0;
+        for(var j=0;j<items.length;j++){
+            var it = items[j];
+            var text = it.textContent.toLowerCase();
+            var hit = !kw || text.indexOf(kw) > -1;
+            it.style.display = hit ? '' : 'none';
+            if(hit) visibleInGroup++;
+        }
+        g.style.display = visibleInGroup ? '' : 'none';
+        shown += visibleInGroup;
+        if(kw && visibleInGroup) g.classList.add('open');
+        if(!kw) g.classList.remove('open');
+    }
+    document.getElementById('searchEmpty').style.display = (kw && !shown) ? 'block' : 'none';
+}
+
+/* ── 留言表单 ── */
+function pickType(btn){
+    var chips = document.querySelectorAll('.type-chip');
+    for(var i=0;i<chips.length;i++){ chips[i].classList.remove('on'); }
+    btn.classList.add('on');
+    FB_TYPE = btn.getAttribute('data-type');
+}
+function updateCount(){
+    document.getElementById('fbCount').textContent = document.getElementById('fbContent').value.length;
+}
+
+function fbPayload(){
+    return {
+        type: FB_TYPE,
+        content: document.getElementById('fbContent').value.trim(),
+        contact: document.getElementById('fbContact').value.trim(),
+        page: location.pathname,
+        version: 'v1.0.0'
+    };
+}
+
+function submitFeedback(){
+    var content = document.getElementById('fbContent').value.trim();
+    var res = document.getElementById('fbResult');
+    var btn = document.getElementById('fbSubmit');
+    var copyBtn = document.getElementById('fbCopy');
+
+    if(content.length < 5){
+        res.className = 'result err';
+        res.textContent = '再多写几个字吧（至少 5 个字），不然看不出问题在哪。';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    res.className = 'result';
+
+    fetch('/api/feedback', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(fbPayload())
+    }).then(function(r){ return r.json(); }).then(function(j){
+        btn.disabled = false;
+        btn.textContent = '提交留言';
+        if(j && j.ok){
+            res.className = 'result ok';
+            res.innerHTML = '已收到，谢谢。作者会在后台看到这条留言。' +
+                '<span class="idline">编号 ' + (j.id || '') + ' · ' + new Date().toLocaleString('zh-CN') + '</span>';
+            document.getElementById('fbContent').value = '';
+            document.getElementById('fbContact').value = '';
+            updateCount();
+            copyBtn.style.display = 'none';
+        }else{
+            showFallback(j && j.message ? j.message : '提交失败');
+        }
+    }).catch(function(){
+        btn.disabled = false;
+        btn.textContent = '提交留言';
+        showFallback('连不上服务器（可能是本地没启动服务，或线上服务暂时不可用）');
+    });
+
+    function showFallback(reason){
+        res.className = 'result err';
+        res.innerHTML = '没能提交：' + reason + '<br>可以先复制下面这段内容，粘给你能找到作者的地方。';
+        copyBtn.style.display = 'inline-block';
+    }
+}
+
+function copyFeedback(){
+    var p = fbPayload();
+    var text = '【' + ({bug:'问题反馈',idea:'功能建议',demo:'演示构想',other:'其他'}[p.type] || '留言') + '】\n' + p.content + (p.contact ? ('\n联系方式：' + p.contact) : '') + '\n（来自 Career OS ' + p.version + ' · ' + p.page + '）';
+    var done = function(){
+        var b = document.getElementById('fbCopy');
+        var old = b.textContent;
+        b.textContent = '已复制 ✓';
+        setTimeout(function(){ b.textContent = old; }, 1400);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ legacyCopy(text, done); });
+    }else{
+        legacyCopy(text, done);
+    }
+}
+function legacyCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+}
+
+/* ── 双击打开（file://）时说明为什么提交不了 ── */
+(function(){
+    if(location.protocol !== 'file:') return;
+    var card = document.getElementById('feedbackForm');
+    if(!card) return;
+    var note = document.createElement('div');
+    note.className = 'file-note';
+    note.innerHTML = '当前是<b>直接双击打开的本地文件</b>（file://），没有服务在跑，所以留言发不出去。<br>' +
+        '想真实提交：先双击 <b>启动CareerOS.bat</b>，再打开 <b>http://localhost:8080/help.html</b>。<br>' +
+        '现在也可以先写，点提交后按提示「复制这段内容」发出去。';
+    card.insertBefore(note, card.querySelector('.type-row'));
+})();
+
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>
+

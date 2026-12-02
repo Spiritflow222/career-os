@@ -1,0 +1,54 @@
+{
+  "name": "Career OS · 职业成长操作系统",
+  "short_name": "Career OS",
+  "description": "把知乎真实经验、岗位信息与 AI 顾问放进同一个职业成长系统：职业测评、职业画像、能力差距诊断、模拟面试与求职管理。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F766E",
+  "categories": ["productivity", "education"],
+  "icons": [
+    {
+      "src": "assets/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI 顾问",
+      "short_name": "AI 顾问",
+      "url": "./ai-chat.html"
+    },
+    {
+      "name": "职业测评",
+      "short_name": "测评",
+      "url": "./assessment.html"
+    }
+  ]
+}

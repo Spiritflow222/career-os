@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>职业图景 · Career OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+/* ============================================================
+   global.css | Career OS — 全局公共样式
+   ============================================================ */
+:root {
+    --primary: #0F766E; --primary-hover: #0D6B63; --primary-light: #14B8A6;
+    --primary-50: #F0FDFA; --primary-100: #CCFBF1; --primary-200: #99F6E4;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1; --gray-400: #94A3B8; --gray-500: #64748B;
+    --gray-600: #475569; --gray-900: #0F172A;
+    --accent: #F59E0B; --accent-light: #FEF3C7;
+    --indigo: #6366F1; --indigo-light: #EEF2FF;
+    --rose: #F43F5E; --rose-light: #FFF1F2;
+    --violet: #8B5CF6; --violet-light: #F5F3FF;
+    --sky: #0EA5E9; --sky-light: #E0F2FE;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.04), 0 1px 4px rgba(0,0,0,0.02);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+    --radius-sm: 12px; --radius-md: 16px; --radius-lg: 22px; --radius-xl: 28px;
+    --nav-h: 56px; --tab-h: 60px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.app{max-width:var(--cos-w,430px);margin:0 auto;min-height:100vh;background:var(--gray-50);position:relative}
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(248,250,252,0.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.nav-back{display:flex;align-items:center;gap:6px;font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-500);background:none;border:none;font-family:inherit;cursor:pointer;transition:color .2s;padding:4px 0}
+.nav-back:active{color:var(--gray-900)}
+.nav-back svg{width:18px;height:18px}
+.nav-history{font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--primary);background:none;border:none;font-family:inherit;padding:6px 2px;cursor:pointer;white-space:nowrap}
+.nav-history span{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);margin-left:2px}
+.vh-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:none;align-items:flex-end;opacity:0;transition:opacity .25s}
+.vh-overlay.show{opacity:1}
+.vh-sheet{width:100%;max-width:480px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:78vh;overflow-y:auto;transform:translateY(24px);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.vh-overlay.show .vh-sheet{transform:translateY(0)}
+.vh-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:2px auto 12px}
+.vh-title{font-size:calc(16px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:6px}
+.vh-desc{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:14px}
+.vh-item{background:var(--gray-50);border-radius:var(--radius-md);padding:14px;margin-bottom:10px;cursor:pointer;transition:background .2s}
+.vh-item:active{background:var(--gray-100)}
+.vh-more{font-size:calc(12px * var(--cos-fs,1));color:var(--primary);margin-top:8px;font-weight:600}
+.vh-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vh-code{font-size:calc(15px * var(--cos-fs,1));font-weight:800;color:var(--gray-900);letter-spacing:.03em}
+.vh-date{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400)}
+.vh-jobs{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);margin-top:6px;line-height:1.5}
+.vh-btns{display:flex;gap:8px;margin-top:10px}
+.vh-btn{flex:1;padding:9px;border:none;border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer}
+.vh-btn.primary{background:var(--primary);color:#fff}
+.vh-btn.ghost{background:#fff;color:var(--gray-600);border:1px solid var(--gray-200)}
+.vh-empty{text-align:center;color:var(--gray-400);font-size:calc(13px * var(--cos-fs,1));padding:26px 0}
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(15px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);letter-spacing:-.01em}
+.screen{display:none;padding:20px;padding-bottom:80px;flex-direction:column}
+.screen.active{display:flex;animation:screenIn .35s ease both}
+.btn-primary{width:100%;padding:13px 24px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.25);transition:all .2s}
+.btn-primary:active{transform:scale(.97)}
+.btn-outline{width:100%;padding:13px 24px;background:transparent;color:var(--primary);border:1.5px solid var(--primary);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-outline:active{background:var(--primary-50);transform:scale(.98)}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--gray-900);color:#fff;padding:10px 20px;border-radius:100px;font-size:calc(13px * var(--cos-fs,1));font-weight:500;z-index:99999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.12);width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@media(min-width:431px){body{background:#E2E8F0}.app{box-shadow:0 0 80px rgba(0,0,0,.08)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* === career-vision 独有样式 === */
+.cv-hero{width:100%;background:linear-gradient(145deg,#0D5F59,var(--primary),var(--primary-light));border-radius:var(--radius-xl);padding:28px 24px;color:#fff;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.cv-hero::before{content:'';position:absolute;top:-30%;right:-15%;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.1) 0%,transparent 65%);border-radius:50%}
+.cv-code{font-size:calc(32px * var(--cos-fs,1));font-weight:800;letter-spacing:.04em;margin-bottom:6px}
+.cv-code-sub{font-size:calc(13px * var(--cos-fs,1));opacity:.85;line-height:1.5}
+.cv-goal-count{display:inline-block;margin-top:10px;padding:4px 12px;background:rgba(255,255,255,.18);border-radius:100px;font-size:calc(11px * var(--cos-fs,1));font-weight:500;backdrop-filter:blur(6px)}
+.cv-section{width:100%;margin-bottom:20px;animation:fadeUp .4s ease both}
+.cv-section-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.cv-section-title svg{width:18px;height:18px;color:var(--primary)}
+.cv-dims{animation:fadeUp .4s ease .1s both}
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dim-label{width:28px;font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-500);flex-shrink:0}
+.dim-name{width:48px;font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);flex-shrink:0}
+.dim-track{flex:1;height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+.dim-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.dim-fill.top{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.dim-fill.mid{background:linear-gradient(90deg,var(--indigo),#818CF8)}
+.dim-fill.low{background:var(--gray-300)}
+.dim-pct{width:28px;font-size:calc(11px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);text-align:right;flex-shrink:0}
+.dim-pct.top{color:var(--primary)}
+.dim-pct.mid{color:var(--indigo)}
+.cv-profile{width:100%;background:#fff;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--gray-100);margin-bottom:20px;animation:fadeUp .4s ease .15s both}
+.cv-profile-title{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.cv-profile-text{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);line-height:1.7}
+.cv-ai-summary{width:100%;background:#fff;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--gray-100);margin-bottom:20px;animation:fadeUp .4s ease both}
+.cv-ai-summary-label{font-size:calc(11px * var(--cos-fs,1));font-weight:600;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.cv-ai-summary-text{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);line-height:1.7}
+.career-section{width:100%;margin-bottom:20px;animation:fadeUp .4s ease .2s both}
+.career-section-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.career-section-title svg{width:18px;height:18px;color:var(--primary)}
+.career-rpt-card{background:#fff;border-radius:var(--radius-md);padding:18px;border:1px solid var(--gray-100);margin-bottom:12px;animation:fadeUp .4s ease both}
+.career-rpt-card:nth-child(2){animation-delay:.08s}
+.career-rpt-card:nth-child(3){animation-delay:.16s}
+.career-rpt-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.career-rpt-rank{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(18px * var(--cos-fs,1));flex-shrink:0}
+.career-rpt-rank.r1{background:linear-gradient(135deg,#FBBF24,#F59E0B)}
+.career-rpt-rank.r2{background:linear-gradient(135deg,#94A3B8,#64748B)}
+.career-rpt-rank.r3{background:linear-gradient(135deg,#D97706,#B45309)}
+.career-rpt-name{flex:1;font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900)}
+.career-rpt-match{font-size:calc(20px * var(--cos-fs,1));font-weight:800;color:var(--primary);flex-shrink:0}
+.career-rpt-match span{font-size:calc(12px * var(--cos-fs,1));font-weight:500}
+.cv-goal-remove{flex:0 0 auto;border:none;background:none;color:var(--gray-400);font-family:inherit;font-size:calc(11px * var(--cos-fs,1));font-weight:600;line-height:1;padding:4px 2px;cursor:pointer}
+.cv-goal-remove:active{color:var(--rose)}
+.career-rpt-bar{width:100%;height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.career-rpt-bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.career-rpt-bar-fill.r1{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.career-rpt-bar-fill.r2{background:linear-gradient(90deg,var(--indigo),#818CF8)}
+.career-rpt-bar-fill.r3{background:linear-gradient(90deg,var(--sky),#38BDF8)}
+.career-rpt-reasons{margin-bottom:12px}
+.career-rpt-reasons-title{font-size:calc(12px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.career-rpt-reason{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);line-height:1.55;padding-left:12px;margin-bottom:4px;position:relative}
+.career-rpt-reason::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--primary)}
+.career-rpt-skills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.career-rpt-skill{font-size:calc(11px * var(--cos-fs,1));font-weight:500;padding:4px 10px;border-radius:100px;background:var(--primary-50);color:var(--primary)}
+.career-rpt-growth{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.5;padding:10px 12px;background:var(--gray-50);border-radius:8px;margin-bottom:0}
+.career-rpt-growth-label{font-size:calc(11px * var(--cos-fs,1));font-weight:600;color:var(--gray-400);margin-bottom:2px}
+.cv-goal-list{display:flex;flex-direction:column;gap:8px}
+.cv-goal-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-radius:var(--radius-sm);border:1px solid var(--gray-100)}
+.cv-goal-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0}
+.cv-goal-name{font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-900)}
+.cv-timeline-card{width:100%;background:#fff;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--gray-100);animation:fadeUp .4s ease both}
+.cv-timeline-text{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);line-height:1.7}
+.cv-hint-card{width:100%;background:var(--primary-50);border-radius:var(--radius-md);padding:18px;border:1px dashed var(--primary-light);text-align:center;margin-bottom:20px;animation:fadeUp .4s ease both}
+.cv-hint-icon{font-size:calc(28px * var(--cos-fs,1));margin-bottom:8px}
+.cv-hint-text{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);margin-bottom:12px;line-height:1.6}
+.cv-hint-btn{display:inline-block;padding:10px 24px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(15,118,110,.2);transition:all .2s}
+.cv-ai-tip{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;background:var(--gray-50);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px}
+.cv-goal-nodetail{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;background:var(--gray-50);border-radius:var(--radius-sm);padding:10px 12px;margin-top:4px}
+.cv-hist-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF8E7;border:1px solid #FDE9BE;border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px}
+.cv-hist-banner-txt{font-size:calc(12px * var(--cos-fs,1));color:#92400E;font-weight:600;line-height:1.5}
+.cv-hist-back{flex-shrink:0;padding:7px 12px;border-radius:8px;border:none;background:#92400E;color:#fff;font-size:calc(12px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer}
+.src-tag{display:inline-block;font-size:calc(10px * var(--cos-fs,1));font-weight:600;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.src-tag.calc{color:var(--gray-500);background:var(--gray-100,#F1F5F9)}
+.src-tag.ai{color:#fff;background:var(--indigo)}
+.cv-join-row{margin-top:12px;display:flex;justify-content:flex-end}
+.cv-join-btn{padding:8px 16px;background:var(--primary-50);color:var(--primary);border:1px solid var(--primary-light);border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer}
+.cv-join-btn:active{background:var(--primary-100,var(--primary-50))}
+.cv-joined{font-size:calc(12px * var(--cos-fs,1));color:var(--primary);font-weight:600}
+.career-rpt-card.joined{opacity:.92}
+.cv-hint-btn:active{transform:scale(.97)}
+.cv-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;animation:fadeUp .5s ease both}
+.cv-empty-icon{font-size:calc(56px * var(--cos-fs,1));margin-bottom:16px}
+.cv-empty-title{font-size:calc(18px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.cv-empty-desc{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:24px;max-width:260px}
+.cv-empty-btn{display:inline-block;padding:12px 32px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.25);transition:all .2s}
+.cv-empty-btn:active{transform:scale(.97)}
+.cv-footer{padding:20px;padding-bottom:calc(20px + var(--safe-b));text-align:center}
+.cv-retest-btn{padding:10px 24px;background:transparent;color:var(--gray-500);border:1.5px solid var(--gray-300);border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.cv-retest-btn:active{background:var(--gray-100);transform:scale(.98)}
+/* === AI 拆解中长期目标模块 === */
+.gp-card{background:#fff;border-radius:var(--radius-md);border:1px solid var(--gray-100);overflow:hidden;animation:fadeUp .4s ease both}
+.gp-generate{text-align:center;padding:28px 20px;background:var(--primary-50);border:1px dashed var(--primary-light);border-radius:var(--radius-md);animation:fadeUp .4s ease both}
+.gp-generate-icon{font-size:calc(32px * var(--cos-fs,1));margin-bottom:8px}
+.gp-generate-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:6px}
+.gp-generate-desc{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.65;margin-bottom:16px}
+.gp-btn{display:inline-block;padding:9px 20px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(15,118,110,.2);transition:all .2s}
+.gp-btn:active{transform:scale(.97)}
+.gp-btn.small{padding:7px 12px;font-size:calc(12px * var(--cos-fs,1));flex-shrink:0;border-radius:8px;box-shadow:none}
+.gp-btn.done{background:var(--gray-200);color:var(--gray-500);box-shadow:none;cursor:default}
+.gp-stage{margin-bottom:12px}
+.gp-stage:last-child{margin-bottom:0}
+.gp-stage-head{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--gray-50)}
+.gp-stage-name{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--gray-900)}
+.gp-stage-tag{font-size:calc(11px * var(--cos-fs,1));font-weight:600;padding:2px 8px;border-radius:100px;background:var(--primary-100);color:var(--primary)}
+.gp-stage-first .gp-stage-tag{background:var(--accent-light);color:#B45309}
+.gp-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--gray-50);transition:all .2s}
+.gp-item:last-child{border-bottom:none}
+.gp-item.done{opacity:.55}
+.gp-cb{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--gray-300);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;transition:all .2s}
+.gp-cb svg{width:12px;height:12px;color:#fff;opacity:0}
+.gp-item.done .gp-cb{background:var(--primary);border-color:var(--primary)}
+.gp-item.done .gp-cb svg{opacity:1}
+.gp-info{flex:1;min-width:0}
+.gp-name{font-size:calc(14px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);transition:all .2s}
+.gp-item.done .gp-name{color:var(--gray-400);text-decoration:line-through}
+.gp-reason{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.5;margin-top:2px}
+.gp-msteps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gp-mstep{font-size:calc(11px * var(--cos-fs,1));padding:3px 10px;border-radius:100px;background:var(--gray-100);color:var(--gray-500);cursor:pointer;transition:all .2s;border:1px solid transparent;font-family:inherit}
+.gp-mstep.cur{background:var(--primary-50);color:var(--primary);border-color:var(--primary-light);font-weight:600}
+.gp-mstep.done{background:var(--primary-100);color:var(--primary)}
+.gp-mstep.open{background:#fff;color:var(--primary);border-color:var(--primary);font-weight:600}
+.gp-task-row{display:none;margin-top:8px;padding:8px 10px;background:var(--gray-50);border-radius:8px;animation:fadeUp .25s ease both}
+.gp-task-row.show{display:block}
+.gp-task{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
+.gp-task-cb{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--gray-300);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;transition:all .2s}
+.gp-task-cb svg{width:9px;height:9px;opacity:0;transition:opacity .2s}
+.gp-task-cb.checked{background:var(--primary);border-color:var(--primary)}
+.gp-task-cb.checked svg{opacity:1}
+.gp-task-name{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-700);line-height:1.45}
+.gp-task.done .gp-task-name{color:var(--gray-400);text-decoration:line-through}
+.gp-mbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+.gp-mbar-track{flex:1;height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+.gp-mbar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));transition:width .3s}
+.gp-mpct{font-size:calc(11px * var(--cos-fs,1));font-weight:700;color:var(--primary);flex-shrink:0}
+.gp-note{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);text-align:center;padding:10px 14px;background:var(--gray-50);border-radius:8px;margin-top:12px;line-height:1.6;animation:fadeUp .4s ease both}
+/* === 目标拆解：单目标入口 + 拆解弹层 === */
+.gp-pick-list{display:flex;flex-direction:column;gap:8px}
+.gp-pick{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:12px 14px}
+.gp-pick-main{flex:1;min-width:0}
+.gp-pick-name{font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);line-height:1.4}
+.gp-pick-meta{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);margin-top:3px}
+.gp-pick-btn{flex-shrink:0;padding:8px 12px;border-radius:8px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-size:calc(12px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer}
+.gp-pick-btn:active{background:var(--primary-50)}
+.gp-sheet-overlay{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.4);display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s ease}
+.gp-sheet-overlay.show{opacity:1}
+.gp-sheet{width:100%;max-width:var(--cos-w,430px);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;background:var(--white);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:14px 0 calc(20px + env(safe-area-inset-bottom));animation:sheetUp .3s ease both}
+.gp-sheet-head{flex:0 0 auto;padding:0 20px 10px;background:var(--white);z-index:2}
+.gp-sheet-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 4px;-webkit-overflow-scrolling:touch}
+.gp-sheet-title{font-size:calc(16px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);line-height:1.4;margin-top:4px}
+.gp-sheet-sub{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin:4px 0 14px}
+.gp-form-label{font-size:calc(12px * var(--cos-fs,1));font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.gp-form-note{width:100%;min-height:74px;border:1px solid var(--gray-200);border-radius:10px;padding:10px 12px;font-size:calc(13px * var(--cos-fs,1));color:var(--gray-800);font-family:inherit;line-height:1.6;resize:vertical;box-sizing:border-box;outline:none}
+.gp-form-note:focus{border-color:var(--primary)}
+.gp-form-tip{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin:10px 0 14px}
+.gp-sheet-btn{display:block;width:100%;padding:11px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;margin-top:10px}
+.gp-sheet-btn:disabled{opacity:.6}
+.gp-sheet-btn.ghost{background:transparent;color:var(--gray-500);border:1px solid var(--gray-200)}
+.gp-loading{text-align:center;padding:26px 0}
+.gp-loading-spin{width:26px;height:26px;margin:0 auto 12px;border:2.5px solid var(--primary-50);border-top-color:var(--primary);border-radius:50%;animation:gpSpin .9s linear infinite}
+.gp-loading-txt{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-700);line-height:1.6}
+.gp-loading-sub{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);margin-top:6px}
+.gp-refine{margin-top:16px;padding:13px 14px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:12px}
+.gp-refine-label{font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-800);margin-bottom:7px}
+.gp-refine-note{width:100%;min-height:64px;border:1px solid var(--gray-200);border-radius:9px;padding:9px 11px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-800);font-family:inherit;line-height:1.6;resize:vertical;box-sizing:border-box;outline:none;background:#fff}
+.gp-refine-note:focus{border-color:var(--primary)}
+.gp-refine-btn{display:block;width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-size:calc(12px * var(--cos-fs,1));font-weight:700;font-family:inherit;cursor:pointer}
+.gp-refine-btn:disabled{opacity:.6}
+.gp-saved-hint{display:flex;align-items:center;gap:6px;font-size:calc(11px * var(--cos-fs,1));color:var(--primary);background:var(--primary-50);border-radius:8px;padding:7px 9px;margin-bottom:12px;line-height:1.5}
+.cv-goal-auto{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--primary-50);border-radius:9px;font-size:calc(12px * var(--cos-fs,1));color:var(--primary);line-height:1.55;margin-top:8px}
+.cv-goal-auto .gp-loading-spin{width:15px;height:15px;margin:0;border-width:2px}
+.cv-goal-auto-btn{margin-left:auto;flex-shrink:0;border:1px solid var(--primary);background:#fff;color:var(--primary);border-radius:8px;padding:6px 9px;font-size:calc(11px * var(--cos-fs,1));font-weight:700;font-family:inherit;cursor:pointer}
+.cv-goal-auto.err{background:var(--rose-light);color:var(--rose)}
+.cv-goal-auto.err .gp-loading-spin{display:none}
+.gp-res-head{display:flex;align-items:center;justify-content:space-between;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);margin-bottom:10px}
+.gp-res-card{border:1.5px solid var(--gray-100);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px;transition:all .2s;cursor:pointer}
+.gp-res-card.on{border-color:var(--primary);background:var(--primary-50)}
+.gp-res-top{display:flex;align-items:flex-start;gap:8px}
+.gp-res-cb{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--gray-300);background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;margin-top:2px}
+.gp-res-cb svg{width:10px;height:10px}
+.gp-res-cb.checked{background:var(--primary);border-color:var(--primary)}
+.gp-res-name{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);line-height:1.5}
+.gp-res-tags{display:flex;gap:6px;margin:8px 0 6px}
+.gp-type{font-size:calc(11px * var(--cos-fs,1));color:var(--primary);background:var(--primary-50);border-radius:100px;padding:2px 8px;font-weight:600}
+.gp-months{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-500);background:var(--gray-50);border-radius:100px;padding:2px 8px}
+.gp-res-why{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:8px}
+.gp-res-ms{display:flex;flex-direction:column;gap:7px}
+.gp-res-m{background:#fff;border-radius:8px;padding:8px 10px}
+.gp-res-mname{font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-800);margin-bottom:3px}
+.gp-res-tasks{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);line-height:1.55}
+.gp-res-actions{margin-top:14px}
+@keyframes gpSpin{to{transform:rotate(360deg)}}
+@keyframes sheetUp{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}
+</style>
+<script src="growth-events.js"></script>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app">
+<nav class="top-nav">
+<button class="nav-back" onclick="goBack()" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>返回</span></button>
+<span class="nav-title">职业图景</span>
+<button class="nav-history" id="nav-history" onclick="openVisionHistory()">历史图景<span id="vh-count"></span></button>
+</nav>
+<div class="screen active" id="screen-vision">
+<div id="vision-body"></div>
+</div>
+<div class="vh-overlay" id="vh-overlay" onclick="closeVisionHistory(event)">
+<div class="vh-sheet" onclick="event.stopPropagation()">
+<div class="vh-handle"></div>
+<div class="vh-title">历史图景</div>
+<div class="vh-desc">每次重新测评，上一份图景（测评结果 + 当时选定的岗位 + AI 报告）会自动存成一份历史。切换只是把那份图景设为「当前」，随时还能切回来。</div>
+<div id="vh-list"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="gp-sheet-overlay" id="gp-sheet" onclick="closeGoalPlan(event)">
+<div class="gp-sheet" onclick="event.stopPropagation()">
+<div class="gp-sheet-head">
+<div class="vh-handle"></div>
+<div class="gp-sheet-title" id="gp-sheet-title">AI 拆解目标</div>
+<div class="gp-sheet-sub">把一个职业岗位拆成阶段目标</div>
+</div>
+<div id="gp-sheet-body" class="gp-sheet-body"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   store.js | Career OS — 全局数据存储
+   所有跨页面共享数据统一存放于此，使用 localStorage 持久化
+   ============================================================ */
+var Store = (function () {
+    var STORAGE_KEY = 'career_os_store';
+    var _defaults = {
+        user: null,
+        assessment: null,
+        careerGoal: null,
+        goalPool: null,
+        timeline: null,
+        dailyTasks: null,
+        portfolio: null
+    };
+    var _data = {};
+    function _load() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) { _data = JSON.parse(raw); } else { _data = _deepClone(_defaults); }
+        } catch (e) { _data = _deepClone(_defaults); }
+        for (var key in _defaults) { if (_data[key] === undefined) { _data[key] = _defaults[key]; } }
+    }
+    function _save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(_data)); } catch (e) { console.warn('[Store] localStorage 写入失败', e); }
+    }
+    function _deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    _load();
+    return {
+        get: function (key) { if (key) return _data[key]; return _deepClone(_data); },
+        set: function (key, value) { _data[key] = value; _save(); },
+        batch: function (updates) { for (var key in updates) { if (updates.hasOwnProperty(key)) { _data[key] = updates[key]; } } _save(); },
+        clear: function () { _data = _deepClone(_defaults); _save(); },
+        remove: function (key) { _data[key] = _defaults[key] !== undefined ? _defaults[key] : null; _save(); },
+        hasAssessment: function () { return !!(_data.assessment && _data.assessment.code); },
+        hasCareerGoal: function () { return !!(_data.careerGoal && _data.careerGoal.length > 0); }
+    };
+})();
+</script>
+    <script>
+/* ============================================================
+   router.js | Career OS — 页面跳转辅助函数
+   所有页面跳转优先使用此模块，统一管理路由
+   ============================================================ */
+var Router = (function () {
+    var BASE = '';
+    return {
+        go: function (page) { window.location.href = BASE + page; },
+        toIndex: function () { this.go('index.html'); },
+        toAssessment: function () { this.go('assessment.html'); },
+        toAiAnalysis: function () { this.go('ai-analysis.html'); },
+        toAiChat: function () { this.go('ai-chat.html'); },
+        toCareerVision: function () { this.go('career-vision.html'); },
+        toSettings: function () { this.go('settings.html'); },
+        toLogin: function () { this.go('login.html'); },
+        back: function () { window.history.back(); },
+        currentPage: function () { var path = window.location.pathname; var file = path.substring(path.lastIndexOf('/') + 1); return file.replace('.html', ''); }
+    };
+})();
+</script>
+<script>
+var toastTimer;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(m){var t=document.getElementById('toast');clearTimeout(toastTimer);t.textContent=m;t.classList.add('show');toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
+/* 从测评 / AI 分析过来的，返回就回到测评结果页，而不是直接跳探索页 */
+function goBack(){
+  var ref='';
+  try{ref=document.referrer||'';}catch(e){}
+  /* 从首页进来的，退回首页 */
+  if(ref.indexOf('index.html')>-1){
+    if(typeof Router!=='undefined'){Router.toIndex();}else{window.location.href='index.html';}
+    return;
+  }
+  if(ref.indexOf('assessment.html')>-1||ref.indexOf('ai-analysis.html')>-1||ref.indexOf('view=result')>-1){
+    if(typeof Router!=='undefined'){Router.go('assessment.html?view=result');}
+    else{window.location.href='assessment.html?view=result';}
+    return;
+  }
+  if(typeof Store!=='undefined'&&Store.hasAssessment()){
+    if(typeof Router!=='undefined'){Router.go('assessment.html?view=result');}
+    else{window.location.href='assessment.html?view=result';}
+    return;
+  }
+  if(typeof Router!=='undefined'){Router.toIndex();}else{window.location.href='index.html';}
+}
+
+var DIM_INFO={R:{name:'实际型',desc:'喜欢动手、实操、工具、技术',emoji:'🔧',color:'var(--primary-50)',cc:'var(--primary)'},I:{name:'研究型',desc:'喜欢分析、探索、研究、找规律',emoji:'🔬',color:'var(--indigo-light)',cc:'var(--indigo)'},A:{name:'艺术型',desc:'喜欢创意、表达、设计、创造',emoji:'🎨',color:'var(--violet-light)',cc:'var(--violet)'},S:{name:'社会型',desc:'喜欢沟通、帮助、服务、教育',emoji:'🤝',color:'var(--sky-light)',cc:'var(--sky)'},E:{name:'企业型',desc:'喜欢影响、组织、说服、管理',emoji:'🚀',color:'var(--accent-light)',cc:'#B45309'},C:{name:'传统型',desc:'喜欢规则、流程、细节、秩序',emoji:'📋',color:'var(--rose-light)',cc:'var(--rose)'}};
+var DIM_PROFILE={R:'你偏好实操与行动，善于把想法落地为看得见的成果',I:'你偏好思考与分析，享受拆解问题、探索未知的过程',A:'你偏好创造与表达，渴望打破常规、留下独特印记',S:'你偏好连接与助人，在倾听和支持中找到自我价值',E:'你偏好影响与推动，善于组织统筹、带领团队拿结果',C:'你偏好秩序与规范，让复杂的事情井井有条、稳妥运转'};
+
+var VIEW_HISTORY=null;   /* 非空 = 正在查看某份历史图景（只读） */
+function render(view){
+  var body=document.getElementById('vision-body');
+  if(!body)return;
+  var v=view||VIEW_HISTORY;
+  if(typeof Store==='undefined'){
+    body.innerHTML=renderEmpty();updateVisionHistoryBadge();return;
+  }
+  if(!v&&!Store.hasAssessment()){
+    var manualGoals=normalizeVisionGoals(Store.get('careerGoal')||[]);
+    if(manualGoals.length){renderGoalOnly(manualGoals);return;}
+    body.innerHTML=renderEmpty();updateVisionHistoryBadge();return;
+  }
+  var assessment=v?{code:v.code,scores:v.scores,aiReport:v.aiReport}:Store.get('assessment');
+  var careerGoal=v?(v.goals||[]):Store.get('careerGoal');
+  var timeline=Store.get('timeline');
+  var aiReport=assessment&&assessment.aiReport?assessment.aiReport:null;
+  var scores=assessment.scores||{R:0,I:0,A:0,S:0,E:0,C:0};
+  var code=assessment.code||'';
+  var sorted=Object.keys(scores).map(function(d){return{d:d,s:scores[d]};}).sort(function(a,b){return b.s-a.s;});
+  var codeNames=code.split('').map(function(d){return DIM_INFO[d]?DIM_INFO[d].name:d;}).join(' + ');
+  var h='';
+  if(v){h+='<div class="cv-hist-banner"><div class="cv-hist-banner-txt">📜 正在查看历史图景 · '+esc(fmtVisionDate(v.at))+'</div><button class="cv-hist-back" onclick="backToCurrentVision()">← 返回当前图景</button></div>';}
+  var goalCount=(careerGoal&&careerGoal.length)?careerGoal.length:0;
+  h+='<div class="cv-hero"><div class="cv-code">'+esc(code)+'</div><div class="cv-code-sub">'+esc(codeNames)+' 型</div>';
+  if(goalCount>0){h+='<div class="cv-goal-count">已选 '+goalCount+' 个职业目标</div>';}
+  h+='</div>';
+  h+='<div class="cv-section cv-dims"><div class="cv-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>兴趣维度分布</div>';
+  sorted.forEach(function(item,idx){
+    var pct=Math.min(100,Math.round(item.s/20*100));
+    var cls=idx<2?'top':idx<4?'mid':'low';
+    var pctCls=idx<2?'top':idx<4?'mid':'';
+    var info=DIM_INFO[item.d];var dimName=info?info.name:item.d;
+    h+='<div class="dim-row"><div class="dim-label">'+esc(item.d)+'</div><div class="dim-name">'+esc(dimName)+'</div><div class="dim-track"><div class="dim-fill '+cls+'" data-p="'+pct+'" style="width:0%"></div></div><div class="dim-pct '+pctCls+'">'+pct+'%</div></div>';
+  });
+  h+='</div>';
+  var profileText='';
+  if(sorted.length>=2){
+    var d0=sorted[0].d,d1=sorted[1].d;
+    var n0=DIM_INFO[d0]?DIM_INFO[d0].name:d0;
+    var n1=DIM_INFO[d1]?DIM_INFO[d1].name:d1;
+    profileText='你的核心人格以「'+n0+'」为主导，同时具有鲜明的「'+n1+'」特征。'+DIM_PROFILE[d0]+'；同时，'+DIM_PROFILE[d1]+'。';
+    if(code.length>=3&&sorted.length>2){
+      var d2=sorted[2].d;var n2=DIM_INFO[d2]?DIM_INFO[d2].name:d2;
+      profileText+='此外，你的「'+n2+'」倾向也不弱——'+DIM_PROFILE[d2]+'。';
+    }
+  }
+  h+='<div class="cv-profile"><div class="cv-profile-title">✨ 人格解读</div><div class="cv-profile-text">'+esc(profileText)+'</div></div>';
+  /* ── 职业目标（用户自己选定的方向，放在 AI 推荐之前，并带完整岗位详情） ── */
+  h+='<div class="cv-section"><div class="cv-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>职业目标<span class="src-tag calc">你选定的</span></div>';
+  if(careerGoal&&careerGoal.length>0){
+    h+='<div class="cv-ai-tip">这是你自己选定的方向，职业图景以它们为核心。下面是每个岗位的详情，和 AI 推荐里的一样完整。</div>';
+    careerGoal.forEach(function(g,gi){
+      var gName=(g&&g.name)?g.name:String(g);
+      var d=careerDetailForName(gName,careerGoal,aiReport);
+      h+='<div class="career-rpt-card joined">'+
+        '<div class="career-rpt-top"><div class="career-rpt-rank r1">🎯</div><div class="career-rpt-name">'+esc(gName)+'</div>'+
+        (d.match?'<div class="career-rpt-match">'+esc(String(d.match))+'<span>%</span></div>':'')+
+        (!v?'<button class="cv-goal-remove" data-goal="'+esc(gName).replace(/"/g,'&quot;')+'" onclick="removeVisionGoal(this.dataset.goal)" aria-label="删除目标岗位 '+esc(gName)+'">移除</button>':'')+'</div>';
+      if(d.match){h+='<div class="career-rpt-bar"><div class="career-rpt-bar-fill r1" data-p="'+esc(String(d.match))+'" style="width:0%"></div></div>';}
+      if(d.reasons&&d.reasons.length){h+='<div class="career-rpt-reasons"><div class="career-rpt-reasons-title">📝 为什么适合你</div>';d.reasons.forEach(function(r){h+='<div class="career-rpt-reason">'+esc(r)+'</div>';});h+='</div>';}
+      if(d.skills&&d.skills.length){h+='<div class="career-rpt-skills">';d.skills.forEach(function(sk){h+='<span class="career-rpt-skill">'+esc(sk)+'</span>';});h+='</div>';}
+      if(d.growth){h+='<div class="career-rpt-growth"><div class="career-rpt-growth-label">📈 成长路径</div>'+esc(d.growth)+'</div>';}
+      if(!goalDetailReady(d)){
+        h+=v?'<div class="cv-goal-nodetail">这份历史图景没有保存该岗位的详细分析</div>':goalAutoStateHTML(gName);
+      }
+      h+='</div>';
+    });
+  }else{
+    h+='<div class="cv-hint-card"><div class="cv-hint-icon">🎯</div><div class="cv-hint-text">还没有选定职业目标<br>去测评页勾选 或 去 AI 分析选择岗位</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="cv-hint-btn" onclick="goToAssessment()">去测评</button>';
+    if(aiReport&&!v){h+='<button class="cv-hint-btn" onclick="goToAiAnalysis()" style="background:var(--indigo);box-shadow:0 4px 12px rgba(99,102,241,.2)">去 AI 分析</button>';}
+    h+='</div></div>';
+  }
+  h+='</div>';
+  if(!aiReport){
+    h+='<div class="cv-hint-card"><div class="cv-hint-icon">🤖</div><div class="cv-hint-text">让 AI 为你深度分析，获取个性化职业推荐</div><button class="cv-hint-btn" onclick="goToAiAnalysis()">去 AI 分析</button></div>';
+  }else{
+    if(aiReport.summary){h+='<div class="cv-ai-summary"><div class="cv-ai-summary-label">🤖 AI 深度分析摘要</div><div class="cv-ai-summary-text">'+esc(aiReport.summary)+'</div></div>';}
+    if(aiReport.careers&&aiReport.careers.length>0){
+      var goalNames=(careerGoal||[]).map(function(g){return (g&&g.name)?g.name:g;});
+      h+='<div class="career-section"><div class="career-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>AI 推荐岗位 · 待你挑选<span class="src-tag '+(aiReport.source==='ai'?'ai':'calc')+'">'+(aiReport.source==='ai'?'AI 分析':'规则分析')+'</span></div>';
+      h+='<div class="cv-ai-tip">这些只是 AI 的建议，<b>没点「加入目标」之前不会算进你的职业目标</b>。挑你认同的加进来，职业图景才是你自己定下的方向。</div>';
+      var rankCls=['r1','r2','r3'];var medals=['🥇','🥈','🥉'];
+      var pendingList=aiReport.careers.filter(function(c){return goalNames.indexOf(c.name)===-1;});
+      if(!pendingList.length){h+='<div class="cv-ai-tip">AI 推荐的岗位都已经加入你的职业目标，这里不再重复出现。想换方向可以先去测评选别的。</div>';}
+      pendingList.forEach(function(c,idx){
+        h+='<div class="career-rpt-card"><div class="career-rpt-top"><div class="career-rpt-rank '+rankCls[idx]+'">'+medals[idx]+'</div><div class="career-rpt-name">'+esc(c.name)+'</div><div class="career-rpt-match">'+esc(c.match)+'<span>%</span></div></div>';
+        h+='<div class="career-rpt-bar"><div class="career-rpt-bar-fill '+rankCls[idx]+'" data-p="'+c.match+'" style="width:0%"></div></div>';
+        if(c.reasons&&c.reasons.length){h+='<div class="career-rpt-reasons"><div class="career-rpt-reasons-title">📝 匹配原因</div>';c.reasons.forEach(function(r){h+='<div class="career-rpt-reason">'+esc(r)+'</div>';});h+='</div>';}
+        if(c.skills&&c.skills.length){h+='<div class="career-rpt-skills">';c.skills.forEach(function(sk){h+='<span class="career-rpt-skill">'+esc(sk)+'</span>';});h+='</div>';}
+        if(c.growth){h+='<div class="career-rpt-growth"><div class="career-rpt-growth-label">📈 成长路径</div>'+esc(c.growth)+'</div>';}
+        h+='<div class="cv-join-row"><button class="cv-join-btn" data-name="'+esc(c.name)+'" onclick="addAiCareerToGoals(this.dataset.name)">＋ 加入我的职业目标</button></div>';
+        h+='</div>';
+      });
+      h+='</div>';
+    }
+  }
+  if(!v){
+  h+='<div class="cv-section"><div class="cv-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>目标拆解<span class="src-tag ai">AI 生成</span></div>';
+  if(!careerGoal||!careerGoal.length){
+    h+='<div class="cv-hint-card"><div class="cv-hint-icon">🧩</div><div class="cv-hint-text">还没有选定职业目标<br>先选定方向，才能把它拆成具体动作</div><button class="cv-hint-btn" onclick="goToAssessment()">去测评选方向</button></div>';
+  }else{
+    h+='<div class="cv-ai-tip">拆解按单个职业目标进行：先挑一个目标，AI 才会结合你的测评、专业年级和已有经历，把它拆成考证、项目、阅读、实习这类能直接动手的事。没有选定目标时不会自动生成。</div>';
+    h+='<div class="gp-pick-list">';
+    careerGoal.forEach(function(g,gi){
+      var n=(g&&g.name)?g.name:String(g);
+      var isOn=goalHasBreakdown(n);
+      var saved=gpSavedPlan(n);
+      var metaTxt=saved?'✓ 已拆解 · '+saved.items.length+' 个阶段目标':(isOn?'✓ 已设为当前目标':'还没有拆解');
+      var btnTxt=saved?'查看拆解结果':'AI 拆解这个目标';
+      h+='<div class="gp-pick"><div class="gp-pick-main"><div class="gp-pick-name">'+esc(n)+'</div><div class="gp-pick-meta">'+metaTxt+'</div></div>'+
+        '<button class="gp-pick-btn" data-gi="'+gi+'" onclick="openGoalPlan(this.dataset.gi)">'+btnTxt+'</button></div>';
+    });
+    h+='</div>';
+    h+='<div class="gp-note">拆解结果会给出 3 个可执行动作，你挑要做的（可多选），确认后才写进首页目标；今日任务暂时不同步。</div>';
+  }
+  h+='</div>';
+  }
+  if(v){
+    h+='<div class="cv-footer"><button class="cv-retest-btn" onclick="backToCurrentVision()">← 返回当前图景</button></div>';
+  }else{
+    h+='<div class="cv-footer"><button class="cv-retest-btn" onclick="goToAssessment()">重新测评</button></div>';
+  }
+  body.innerHTML=h;
+  updateVisionHistoryBadge();
+  setTimeout(function(){
+    document.querySelectorAll('.dim-fill[data-p]').forEach(function(el){el.style.width=el.dataset.p+'%';});
+    document.querySelectorAll('.career-rpt-bar-fill[data-p]').forEach(function(el){el.style.width=el.dataset.p+'%';});
+  },200);
+  if(!v&&!VIEW_HISTORY){
+    setTimeout(function(){autoAnalyzeMissingGoals(careerGoal,aiReport);},0);
+  }
+}
+function renderEmpty(){
+  return '<div class="cv-empty"><div class="cv-empty-icon">🧭</div><div class="cv-empty-title">你还没有完成职业测评</div><div class="cv-empty-desc">完成职业测评后，这里将展示你的完整职业图景：兴趣分析、人格解读、AI 推荐和职业目标</div><button class="cv-empty-btn" onclick="goToAssessment()">去测评</button><button class="cv-empty-btn" onclick="goToJobLib()" style="margin-top:8px;background:var(--gray-100);color:var(--gray-600);box-shadow:none">先去岗位库选目标</button></div>';
+}
+/* 没测评、但用户已经手动选了目标：不再拦截，直接展示目标和拆解 */
+function renderGoalOnly(goals){
+  var body=document.getElementById('vision-body');
+  if(!body)return;
+  goals=normalizeVisionGoals(goals||[]);
+  if(!goals.length){body.innerHTML=renderEmpty();updateVisionHistoryBadge();return;}
+  var h='';
+  h+='<div class="cv-hero"><div class="cv-code" style="font-size:calc(24px * var(--cos-fs,1));letter-spacing:0">目标已选定</div><div class="cv-code-sub">还没做职业测评 · 方向是你自己选的</div><div class="cv-goal-count">已选 '+goals.length+' 个职业目标</div></div>';
+  h+='<div class="cv-ai-summary"><div class="cv-ai-summary-label">🧭 先说明</div><div class="cv-ai-summary-text">测评只是推荐，不是选岗位的前提。你已经手动选定目标，职业图景会围绕它生成详情和阶段目标；补做测评可以看到匹配度。</div></div>';
+  h+='<div class="cv-section"><div class="cv-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>职业目标<span class="src-tag calc">你选定的</span></div>';
+  h+='<div class="cv-ai-tip">这是你自己选定的方向，职业图景以它们为核心。下面会展示岗位详情；补做测评后 AI 会自动补全匹配原因和成长路径。</div>';
+  goals.forEach(function(g,gi){
+    var gName=(g&&g.name)?g.name:String(g);
+    var d=careerDetailForName(gName,goals,null);
+    h+='<div class="career-rpt-card joined">'+
+      '<div class="career-rpt-top"><div class="career-rpt-rank r1">🎯</div><div class="career-rpt-name">'+esc(gName)+'</div>'+
+      (d.match?'<div class="career-rpt-match">'+esc(String(d.match))+'<span>%</span></div>':'')+
+      '<button class="cv-goal-remove" data-goal="'+esc(gName).replace(/"/g,'&quot;')+'" onclick="removeVisionGoal(this.dataset.goal)" aria-label="删除目标岗位 '+esc(gName)+'">移除</button></div>';
+    if(d.match){h+='<div class="career-rpt-bar"><div class="career-rpt-bar-fill r1" data-p="'+esc(String(d.match))+'" style="width:0%"></div></div>';}
+    if(d.reasons&&d.reasons.length){h+='<div class="career-rpt-reasons"><div class="career-rpt-reasons-title">📝 为什么适合你</div>';d.reasons.forEach(function(r){h+='<div class="career-rpt-reason">'+esc(r)+'</div>';});h+='</div>';}
+    if(d.skills&&d.skills.length){h+='<div class="career-rpt-skills">';d.skills.forEach(function(sk){h+='<span class="career-rpt-skill">'+esc(sk)+'</span>';});h+='</div>';}
+    if(d.growth){h+='<div class="career-rpt-growth"><div class="career-rpt-growth-label">📈 成长路径</div>'+esc(d.growth)+'</div>';}
+    if(!goalDetailReady(d)){
+      h+='<div class="cv-goal-auto"><span>还没做测评，AI 岗位详情需要 RIASEC 类型代码；补做测评后会自动生成。</span><button class="cv-goal-auto-btn" onclick="goToAssessment()">补做测评</button></div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="cv-section"><div class="cv-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>目标拆解<span class="src-tag ai">AI 生成</span></div>';
+  h+='<div class="cv-ai-tip">拆解按单个职业目标进行：先挑一个目标，AI 会结合你的资料，把它拆成能直接动手的阶段目标。</div>';
+  h+='<div class="gp-pick-list">';
+  goals.forEach(function(g,gi){
+    var n=(g&&g.name)?g.name:String(g);
+    var isOn=goalHasBreakdown(n);
+    var saved=gpSavedPlan(n);
+    var metaTxt=saved?'✓ 已拆解 · '+saved.items.length+' 个阶段目标':(isOn?'✓ 已设为当前目标':'还没有拆解');
+    var btnTxt=saved?'查看拆解结果':'AI 拆解这个目标';
+    h+='<div class="gp-pick"><div class="gp-pick-main"><div class="gp-pick-name">'+esc(n)+'</div><div class="gp-pick-meta">'+metaTxt+'</div></div>'+
+      '<button class="gp-pick-btn" data-gi="'+gi+'" onclick="openGoalPlan(this.dataset.gi)">'+btnTxt+'</button></div>';
+  });
+  h+='</div>';
+  h+='<div class="gp-note">拆解结果会给出阶段目标和可执行小任务，你挑要做的，确认后会写进首页目标。</div>';
+  h+='</div>';
+  h+='<div class="cv-footer" style="display:flex;gap:8px;flex-wrap:wrap"><button class="cv-retest-btn" onclick="goToAssessment()">补做测评看匹配度</button><button class="cv-retest-btn" onclick="goToJobLib()">去岗位库继续选</button></div>';
+  body.innerHTML=h;
+  updateVisionHistoryBadge();
+  setTimeout(function(){
+    document.querySelectorAll('.career-rpt-bar-fill[data-p]').forEach(function(el){el.style.width=el.dataset.p+'%';});
+  },200);
+}
+function goToAssessment(){if(typeof Router!=='undefined'){Router.toAssessment();}else{window.location.href='assessment.html';}}
+function goToJobLib(){window.location.href='index.html?tab=explore&pickGoal=1';}
+function goToAiAnalysis(){if(typeof Router!=='undefined'){Router.toAiAnalysis();}else{window.location.href='ai-analysis.html';}}
+function goToGoalAnalysis(name){
+  name=String(name||'').trim();
+  if(!name){goToAiAnalysis();return;}
+  window.location.href='ai-analysis.html?goal='+encodeURIComponent(name);
+}
+
+/* ===== 进入职业图景后自动补全目标岗位详情 ===== */
+var AUTO_GOAL={running:null,analyzing:{},failed:{},failedAt:{},retryTimers:{}};
+function goalDetailReady(d){
+  return !!(d&&d.match&&Array.isArray(d.reasons)&&d.reasons.length&&d.growth);
+}
+function goalAnalysisPayload(name){
+  var a=Store.get('assessment')||{};
+  var p={};
+  try{p=JSON.parse(localStorage.getItem('cos_profile_data')||'{}')||{};}catch(e){p={};}
+  return {
+    code:a.code||'',
+    strength:a.strength||a.scores||{},
+    scores:a.scores||{},
+    items:Array.isArray(a.items)?a.items:[],
+    diff:a.diff||0,
+    consistent:a.consistent!==false,
+    profile:{name:p.name||'',school:p.school||'',major:p.major||'',grade:p.grade||'',gradSchool:p.gradSchool||'',internship:p.internship||'',industries:Array.isArray(p.industries)?p.industries:[]},
+    pool:[name],
+    target:name
+  };
+}
+function findGoalCareer(report,name){
+  if(!report||!Array.isArray(report.careers))return null;
+  function norm(s){return String(s||'').replace(/[（(].*$/,'').replace(/[\s·\-—]/g,'').trim();}
+  var key=norm(name);
+  for(var i=0;i<report.careers.length;i++){
+    var c=report.careers[i];
+    if(!c)continue;
+    var cn=norm(c.name);
+    if(cn===key||(key&&cn.indexOf(key)>-1))return c;
+  }
+  return null;
+}
+function saveGoalDetailToStore(name,c){
+  var detail={
+    match:c.match,
+    reasons:Array.isArray(c.reasons)?c.reasons:[],
+    skills:Array.isArray(c.skills)?c.skills:[],
+    growth:String(c.growth||''),
+    risk:String(c.risk||'')
+  };
+  var goals=Store.get('careerGoal');
+  if(!Array.isArray(goals))goals=[];
+  var hit=false;
+  goals=goals.map(function(g){
+    var n=(g&&g.name)?g.name:(typeof g==='string'?g:'');
+    if(String(n||'').trim()!==name)return g;
+    hit=true;
+    var base=(typeof g==='object'&&g)?g:{name:name};
+    return Object.assign({},base,detail);
+  });
+  if(!hit)return;
+  var assessment=Store.get('assessment')||{};
+  var report=assessment.aiReport||{};
+  var careers=Array.isArray(report.careers)?report.careers.slice():[];
+  var target=Object.assign({},c,{name:name});
+  careers=careers.filter(function(x){return x&&normGoalName(x.name)!==normGoalName(name);});
+  careers.unshift(target);
+  report=Object.assign({},report,{careers:careers});
+  Store.batch({careerGoal:goals,assessment:Object.assign({},assessment,{aiReport:report,aiReportAt:Date.now()})});
+}
+function normGoalName(s){return String(s||'').replace(/[（(].*$/,'').replace(/[\s·\-—]/g,'').trim();}
+function goalAutoStateHTML(name){
+  if(AUTO_GOAL.analyzing[name]){
+    return '<div class="cv-goal-auto"><span class="gp-loading-spin"></span><span>AI 正在分析这个岗位，稍等十几秒…</span></div>';
+  }
+  if(AUTO_GOAL.running && AUTO_GOAL.running!==name){
+    return '<div class="cv-goal-auto"><span class="gp-loading-spin"></span><span>AI 正在分析另一个岗位，完成后会自动轮到它…</span></div>';
+  }
+  if(AUTO_GOAL.failed[name]){
+    return '<div class="cv-goal-auto err"><span>分析失败：'+esc(AUTO_GOAL.failed[name])+'</span><button class="cv-goal-auto-btn" data-goal="'+esc(name).replace(/"/g,'&quot;')+'" onclick="retryGoalAnalysis(this.dataset.goal)">重新分析</button></div>';
+  }
+  return '<div class="cv-goal-auto"><span>进入职业图景后，AI 会自动补全这个岗位的详情。</span><button class="cv-goal-auto-btn" data-goal="'+esc(name).replace(/"/g,'&quot;')+'" onclick="retryGoalAnalysis(this.dataset.goal)">立即分析</button></div>';
+}
+function retryGoalAnalysis(name){
+  name=String(name||'').trim();
+  if(!name)return;
+  var at=AUTO_GOAL.failedAt[name];
+  if(at && Date.now()-at<60000){
+    var left=Math.ceil((60000-(Date.now()-at))/1000);
+    showToast('AI 请求还在冷却，最多再等 '+left+' 秒');
+    return;
+  }
+  delete AUTO_GOAL.failed[name];
+  delete AUTO_GOAL.failedAt[name];
+  if(AUTO_GOAL.running)return;
+  analyzeGoalInVision(name);
+}
+function scheduleGoalRetry(name,sec){
+  if(!name||AUTO_GOAL.retryTimers[name])return;
+  AUTO_GOAL.retryTimers[name]=setTimeout(function(){
+    delete AUTO_GOAL.retryTimers[name];
+    if(VIEW_HISTORY)return;
+    retryGoalAnalysis(name);
+  },Math.max(5,sec||65)*1000);
+}
+function autoAnalyzeMissingGoals(goals,aiReport){
+  if(VIEW_HISTORY||AUTO_GOAL.running||!goals||!goals.length)return;
+  var names=goals.map(function(g){return (g&&g.name)?g.name:String(g||'');}).filter(Boolean);
+  var missing=names.filter(function(n){return !goalDetailReady(careerDetailForName(n,goals,aiReport));});
+  if(!missing.length)return;
+  var next=missing.filter(function(n){return !AUTO_GOAL.failed[n];})[0];
+  if(next)analyzeGoalInVision(next);
+}
+function analyzeGoalInVision(name){
+  if(!name||AUTO_GOAL.running)return;
+  AUTO_GOAL.running=name;
+  AUTO_GOAL.analyzing[name]=true;
+  delete AUTO_GOAL.failed[name];
+  render();
+  var payload=goalAnalysisPayload(name);
+  var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=setTimeout(function(){try{if(ctrl)ctrl.abort();}catch(e){}},75000);
+  var opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
+  if(ctrl)opts.signal=ctrl.signal;
+  fetch('/api/ai/analyze',opts).then(function(r){return r.json();}).then(function(j){
+    clearTimeout(timer);
+    if(!j||!j.ok||!j.data)throw new Error((j&&j.message)||'AI 没有返回结果');
+    var target=findGoalCareer(j.data,name);
+    if(!target)throw new Error('AI 没有返回「'+name+'」的岗位详情');
+    saveGoalDetailToStore(name,target);
+    AUTO_GOAL.analyzing[name]=false;
+    AUTO_GOAL.running=null;
+    delete AUTO_GOAL.failed[name];
+    delete AUTO_GOAL.failedAt[name];
+    showToast('「'+name+'」的岗位详情已自动生成');
+    render();
+  }).catch(function(err){
+    clearTimeout(timer);
+    AUTO_GOAL.analyzing[name]=false;
+    AUTO_GOAL.running=null;
+    var raw=(err&&err.message)?String(err.message):'网络或 AI 暂时不可用';
+    var rate=raw.indexOf('太频繁')>-1||raw.indexOf('RATE_LIMIT')>-1;
+    if(rate)AUTO_GOAL.failedAt[name]=Date.now(); else delete AUTO_GOAL.failedAt[name];
+    AUTO_GOAL.failed[name]=rate?'请求太频繁，冷却后会自动重试':raw.slice(0,48);    render();
+    if(rate)scheduleGoalRetry(name,65);
+    showToast('「'+name+'」'+(rate?'AI 请求太频繁，稍后会自动重试':'分析失败，可在卡片里重试'));
+  });
+}
+
+/* ═══════════ 目标拆解（真实 AI，按单个职业目标生成可执行动作） ═══════════ */
+/* ===== 历史图景：查看 / 切换 / 删除 ===== */
+var VISION_KEY='assessmentHistory';
+function visionHistory(){
+  try{ var h=Store.get(VISION_KEY); return Array.isArray(h)?h:[]; }catch(e){return [];}
+}
+/* 首页目标拆解数据（cos_goals_data）不在 Store 里，单独读写 */
+function readStandaloneGoals(){
+  try{ var gs=JSON.parse(localStorage.getItem('cos_goals_data')||'[]'); return Array.isArray(gs)?gs:[]; }catch(e){return [];}
+}
+function writeStandaloneGoals(gs){
+  try{ localStorage.setItem('cos_goals_data',JSON.stringify(Array.isArray(gs)?gs:[])); }catch(e){console.warn('[career-vision] cos_goals_data 写入失败',e);}
+}
+function cloneVision(v,fallback){
+  try{ return JSON.parse(JSON.stringify(v)); }catch(e){ return fallback; }
+}
+function normalizeVisionGoals(goals){
+  return (goals||[]).map(function(g){
+    if(g&&typeof g==='object')return cloneVision(g,{});
+    return {name:String(g||'')};
+  });
+}
+/* 把当前图景做成完整快照：测评 + AI报告 + 岗位详情 + 首页阶段任务 + 拆解缓存 */
+function buildVisionSnapshot(){
+  var cur=Store.get('assessment');
+  if(!cur||!cur.code)return null;
+  return {
+    id:'vew-'+Date.now(),at:Date.now(),
+    code:cur.code,answers:cloneVision(cur.answers||{},{}),scores:cloneVision(cur.scores||{},{}),
+    strength:cloneVision(cur.strength||null,null),
+    aiReport:cloneVision(cur.aiReport||null,null),aiReportAt:cur.aiReportAt||null,
+    assessment:cloneVision(cur,{}),
+    goals:normalizeVisionGoals(Store.get('careerGoal')||[]),
+    goalData:cloneVision(readStandaloneGoals(),[]),
+    goalPool:cloneVision(Store.get('goalPool')||null,null)
+  };
+}
+function sameVision(a,b){
+  return !!a&&!!b&&a.code===b.code&&
+    JSON.stringify(a.answers||{})===JSON.stringify(b.answers||{})&&
+    JSON.stringify(a.goals||[])===JSON.stringify(b.goals||[])&&
+    JSON.stringify(a.goalData||[])===JSON.stringify(b.goalData||[])&&
+    JSON.stringify(a.aiReport||null)===JSON.stringify(b.aiReport||null);
+}
+/* 切换前先把当前图景存档，保证从旧图景还能再切回现在这份 */
+function archiveCurrentVisionForSwitch(){
+  var snap=buildVisionSnapshot();
+  if(!snap)return false;
+  var hist=visionHistory();
+  if(!hist.some(function(v){return sameVision(v,snap);})){
+    hist.unshift(snap);
+    if(hist.length>12)hist=hist.slice(0,12);
+    Store.set(VISION_KEY,hist);
+  }
+  return true;
+}
+function fmtVisionDate(ts){
+  if(!ts)return '';
+  var d=new Date(ts);
+  var p=function(n){return n<10?'0'+n:''+n;};
+  return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function updateVisionHistoryBadge(){
+  var el=document.getElementById('vh-count');
+  if(!el)return;
+  var n=visionHistory().length;
+  el.textContent=n?'('+n+')':'';
+}
+function openVisionHistory(){
+  renderVisionHistory();
+  var o=document.getElementById('vh-overlay');
+  o.style.display='flex';
+  requestAnimationFrame(function(){o.classList.add('show');});
+}
+function closeVisionHistory(e){
+  if(e&&e.target!==document.getElementById('vh-overlay'))return;
+  var o=document.getElementById('vh-overlay');o.classList.remove('show');
+  setTimeout(function(){o.style.display='none';},260);
+}
+function renderVisionHistory(){
+  var box=document.getElementById('vh-list');
+  if(!box)return;
+  var hist=visionHistory();
+  updateVisionHistoryBadge();
+  if(!hist.length){
+    box.innerHTML='<div class="vh-empty">还没有历史图景。<br>重新做一次测评时，现在这份会自动存到这里。</div>';
+    return;
+  }
+  box.innerHTML=hist.map(function(v){
+    var jobs=(v.goals&&v.goals.length)?v.goals.map(function(g){return g.name||g;}).join('、'):'未选岗位';
+    var id=esc(v.id);
+    return '<div class="vh-item" data-id="'+id+'" onclick="viewVision(this.dataset.id)">'+
+      '<div class="vh-item-top"><div class="vh-code">'+esc(v.code||'--')+'</div><div class="vh-date">'+esc(fmtVisionDate(v.at))+'</div></div>'+
+      '<div class="vh-jobs">岗位：'+esc(jobs)+'</div>'+
+      '<div class="vh-more">点击查看这份图景的详情 →</div>'+
+      '<div class="vh-btns">'+
+        '<button class="vh-btn primary" data-id="'+id+'" onclick="event.stopPropagation();switchVision(this.dataset.id)">切换为当前图景</button>'+
+        '<button class="vh-btn ghost" data-id="'+id+'" onclick="event.stopPropagation();deleteVision(this.dataset.id)">删除</button>'+
+      '</div></div>';
+  }).join('');
+}
+function switchVision(id){
+  var hist=visionHistory();
+  var target=null;
+  hist.forEach(function(v){if(v.id===id)target=v;});
+  if(!target){showToast('没找到这份图景');return;}
+  /* 先把当前图景完整存档，再切到旧图景；之后还能从历史里切回来 */
+  var archived=archiveCurrentVisionForSwitch();
+  VIEW_HISTORY=null;
+  var a=target.assessment?cloneVision(target.assessment,{}):{
+    answers:target.answers||{},scores:target.scores||{},code:target.code||'',
+    aiReport:target.aiReport||null,aiReportAt:target.aiReportAt||null
+  };
+  if(!a.code)a.code=target.code||'';
+  Store.batch({
+    assessment:a,
+    careerGoal:normalizeVisionGoals(target.goals||[]),
+    goalPool:cloneVision(target.goalPool||null,null)
+  });
+  writeStandaloneGoals(target.goalData||[]);
+  closeVisionHistory();
+  render();
+  showToast(archived?'已切换为「'+(target.code||'')+'」这份图景，当前图景也已存入历史':'已切换为「'+(target.code||'')+'」这份图景');
+}
+function deleteVision(id){
+  if(!window.confirm('确定删除这份历史图景吗？删除后不可恢复。'))return;
+  var hist=visionHistory().filter(function(v){return v.id!==id;});
+  Store.set(VISION_KEY,hist);
+  if(VIEW_HISTORY&&VIEW_HISTORY.id===id){VIEW_HISTORY=null;render();}
+  renderVisionHistory();
+  showToast('已删除这份历史图景');
+}
+/* 职业目标卡片的数据来源：优先用加入时保存的详情，其次在最新 AI 报告里按岗位名找 */
+function careerDetailForName(name,goals,aiReport){
+  var fromGoal=null,fromAi=null;
+  (goals||[]).forEach(function(g){if(g&&((g.name||g)===name)&&(g.match||g.reasons||g.skills||g.growth))fromGoal=g;});
+  if(aiReport&&Array.isArray(aiReport.careers)){
+    aiReport.careers.forEach(function(c){if(c&&c.name===name)fromAi=c;});
+  }
+  var src=fromGoal||fromAi||{};
+  return {match:(src.match!=null&&src.match!=='')?src.match:'',
+    reasons:Array.isArray(src.reasons)?src.reasons:[],
+    skills:Array.isArray(src.skills)?src.skills:[],
+    growth:src.growth||''};
+}
+/* 历史图景：点开查看详情（只读），返回回到当前图景 */
+function viewVision(id){
+  var hist=visionHistory(),target=null;
+  hist.forEach(function(v){if(v.id===id)target=v;});
+  if(!target){showToast('没找到这份图景');return;}
+  VIEW_HISTORY=target;
+  var o=document.getElementById('vh-overlay');
+  if(o){o.classList.remove('show');o.style.display='none';}
+  render(VIEW_HISTORY);
+  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+}
+function backToCurrentVision(){
+  VIEW_HISTORY=null;
+  render();
+  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+}
+/* AI 推荐的岗位：必须由用户点「加入」才会进入职业目标（不会自动写入） */
+function addAiCareerToGoals(name){
+  if(!name)return;
+  var goals=Store.get('careerGoal')||[];
+  if(!Array.isArray(goals))goals=[];
+  var exists=goals.some(function(g){return ((g&&g.name)?g.name:g)===name;});
+  if(exists){showToast('这个岗位已经在你的目标里了');return;}
+  /* 把 AI 报告里的岗位详情一起存进目标，之后详情不依赖报告是否还在 */
+  var c=null;
+  var rep=Store.get('assessment')&&Store.get('assessment').aiReport;
+  if(rep&&Array.isArray(rep.careers)){rep.careers.forEach(function(x){if(x&&x.name===name)c=x;});}
+  goals.push(c?{name:c.name,match:c.match,reasons:c.reasons,skills:c.skills,growth:c.growth,from:'ai'}:{name:name});
+  Store.set('careerGoal',goals);
+  if(window.CareerGrowth){
+    CareerGrowth.add({
+      type:'goal', title:'加入职业目标：'+name,
+      summary:'来自 AI 推荐岗位，目标职业共 '+goals.length+' 个', source:'auto',
+      autoKey:'career-goal:'+name,
+      evidence:{page:'career-vision.html',name:name}, milestone:true
+    });
+  }
+  render();
+  showToast('已加入职业目标：'+name+'（可点「重新拆解」生成阶段任务）');
+}
+function removeVisionGoal(name){
+  name=String(name||'').trim();
+  if(!name)return;
+  if(VIEW_HISTORY){showToast('历史图景是只读快照，不能删除当前目标');return;}
+  if(!window.confirm('确定删除目标岗位「'+name+'」吗？\n删除后，它不会出现在职业图景和探索页，也不会再参与阶段目标拆解。'))return;
+  var goals=Store.get('careerGoal')||[];
+  var list=(Array.isArray(goals)?goals:[]).filter(function(g){
+    return ((g&&g.name)?g.name:String(g||''))!==name;
+  });
+  Store.set('careerGoal',list);
+  try{
+    var plans=JSON.parse(localStorage.getItem('cos_goal_plans')||'{}');
+    if(plans&&plans[name]){delete plans[name];localStorage.setItem('cos_goal_plans',JSON.stringify(plans));}
+  }catch(e){}
+  render();
+  showToast('已删除目标岗位：'+name);
+}
+function goalsOnHome(excludeSource){
+  var gs=[];
+  try{gs=JSON.parse(localStorage.getItem('cos_goals_data')||'[]');}catch(e){gs=[];}
+  if(!Array.isArray(gs))gs=[];
+  if(excludeSource){
+    gs=gs.filter(function(x){
+      if(x&&x.sourceGoal===excludeSource)return false;
+      var m=String((x&&x.desc)||'').match(/来自「([^」]+)」拆解/);
+      return !(m&&m[1]===excludeSource);
+    });
+  }
+  return gs.map(function(x){return (x.title||'').replace(/^🎯\s*/,'');});
+}
+/* 判断某个职业目标是否已经拆解并写进首页：拆解时会给动作目标记 sourceGoal */
+function goalHasBreakdown(name){
+  var gs=[];
+  try{gs=JSON.parse(localStorage.getItem('cos_goals_data')||'[]');}catch(e){gs=[];}
+  if(!Array.isArray(gs))return false;
+  return gs.some(function(x){
+    if((x&&x.sourceGoal===name))return true;
+    var title=(x&&x.title||'').replace(/^🎯\s*/,'');
+    if(title===name)return true;
+    /* 兼容旧数据：旧版拆解目标没有 sourceGoal，但 desc 里有来源标记 */
+    var m=String((x&&x.desc)||'').match(/来自「([^」]+)」拆解/);
+    return !!(m&&m[1]===name);
+  });
+}
+/* ── 单目标拆解：先选目标，再调真实 AI ── */
+var GP_GOAL=null,GP_ITEMS=[],GP_PICKED={},GP_NOTE='',GP_FEEDBACK='';
+var GP_PLAN_KEY='cos_goal_plans';
+function gpPlans(){
+  try{var v=JSON.parse(localStorage.getItem(GP_PLAN_KEY)||'{}');return (v&&typeof v==='object')?v:{};}catch(e){return {};}
+}
+function gpSavedPlan(name){
+  var all=gpPlans();
+  return all[name]||null;
+}
+function gpSavePlan(name,items,picked,note,feedback){
+  if(!name)return;
+  var all=gpPlans();
+  all[name]={items:items||[],picked:picked||{},note:note||'',feedback:feedback||'',at:Date.now()};
+  try{localStorage.setItem(GP_PLAN_KEY,JSON.stringify(all));}catch(e){console.warn('[career-vision] 拆解结果保存失败',e);}
+}
+function openGoalPlan(gi){
+  var goals=Store.get('careerGoal')||[];
+  var g=goals[parseInt(gi,10)];
+  if(!g){showToast('没找到这个目标');return;}
+  GP_GOAL=(g&&g.name)?g.name:String(g);
+  GP_ITEMS=[];GP_PICKED={};GP_NOTE='';GP_FEEDBACK='';
+  var saved=gpSavedPlan(GP_GOAL);
+  var titleEl=document.getElementById('gp-sheet-title');
+  if(titleEl)titleEl.textContent='AI 拆解 · '+GP_GOAL;
+  var body=document.getElementById('gp-sheet-body');
+  if(body){
+    if(saved&&Array.isArray(saved.items)&&saved.items.length){
+      GP_ITEMS=saved.items;
+      GP_ITEMS.forEach(function(_,i){GP_PICKED[i]=!saved.picked||saved.picked[i]!==false;});
+      GP_NOTE=saved.note||'';
+      GP_FEEDBACK=saved.feedback||'';
+      gpRenderItems(false,true);
+    }else{
+      body.innerHTML='<div class="gp-form-label">补充你当前的情况（可选）</div>'+
+        '<textarea class="gp-form-note" id="gp-form-note" maxlength="200" placeholder="例如：大三，手上只有一个课程项目，暑假想找实习；这学期时间不多"></textarea>'+
+        '<div class="gp-form-tip">AI 会把「'+esc(GP_GOAL)+'」拆成 3 个阶段目标，每个阶段再给能直接动手的小任务。</div>'+
+        '<button class="gp-sheet-btn" id="gp-plan-btn" onclick="gpStartPlan()">开始拆解</button>';
+    }
+  }
+  var o=document.getElementById('gp-sheet');
+  if(o){o.style.display='flex';requestAnimationFrame(function(){o.classList.add('show');});}
+}
+function closeGoalPlan(e){
+  if(e&&e.target!==document.getElementById('gp-sheet'))return;
+  var o=document.getElementById('gp-sheet');
+  if(!o)return;
+  o.classList.remove('show');
+  setTimeout(function(){o.style.display='none';if(typeof render==='function')render();},260);
+}
+function gpStartPlan(refine){
+  if(!GP_GOAL)return;
+  var note=GP_NOTE||'';
+  var noteEl=document.getElementById('gp-form-note');
+  if(noteEl)note=noteEl.value.trim();
+  var feedback=String(refine||'').trim();
+  /* 重新拆解的要求单独作为 feedback 发给 AI，避免和 note 重复 */
+  var a=Store.get('assessment')||{};
+  var profile={};
+  try{profile=JSON.parse(localStorage.getItem('cos_profile_data')||'{}')||{};}catch(e){profile={};}
+  var btn=document.getElementById('gp-plan-btn');
+  if(btn){btn.disabled=true;btn.textContent='AI 拆解中…';}
+  var body=document.getElementById('gp-sheet-body');
+  if(body){
+    body.innerHTML='<div class="gp-loading"><div class="gp-loading-spin"></div><div class="gp-loading-txt">正在结合你的测评与资料拆解「'+esc(GP_GOAL)+'」…</div><div class="gp-loading-sub">大约 10-20 秒，请稍候</div></div>';
+  }
+  fetch('/api/ai/goal-plan',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      goal:GP_GOAL,code:a.code||'',strength:a.strength||a.scores||{},
+      profile:{school:profile.school||'',major:profile.major||'',grade:profile.grade||'',gradSchool:profile.gradSchool||'',internship:profile.internship||''},
+      existingGoals:goalsOnHome(GP_GOAL),note:note,feedback:feedback
+    })
+  }).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!j.data||!j.data.items){throw new Error((j&&j.message)||'拆解失败');}
+    GP_ITEMS=j.data.items;GP_PICKED={};
+    /* 默认全部勾上，用户可取消 */
+    GP_ITEMS.forEach(function(_,i){GP_PICKED[i]=true;});
+    GP_NOTE=note;
+    GP_FEEDBACK=feedback;
+    gpSavePlan(GP_GOAL,GP_ITEMS,GP_PICKED,note,feedback);
+    gpRenderItems(j.cached,false);
+  }).catch(function(err){
+    if(body){
+      body.innerHTML='<div class="gp-loading"><div class="gp-loading-txt">拆解失败：'+esc(err&&err.message?err.message:'网络或 AI 暂不可用')+'</div>'+
+        '<button class="gp-sheet-btn" onclick="openGoalPlanRetry()">重试</button></div>';
+    }
+  });
+}
+function openGoalPlanRetry(){
+  var g=GP_GOAL;
+  GP_GOAL=g;
+  var body=document.getElementById('gp-sheet-body');
+  if(body){
+    body.innerHTML='<textarea class="gp-form-note" id="gp-form-note" maxlength="200" placeholder="补充你当前的情况（可选）"></textarea>'+
+      '<button class="gp-sheet-btn" id="gp-plan-btn" onclick="gpStartPlan()">重新拆解</button>';
+  }
+}
+function gpRenderItems(cached,fromSaved){
+  var body=document.getElementById('gp-sheet-body');
+  if(!body)return;
+  var h='';
+  if(fromSaved){
+    h+='<div class="gp-saved-hint">✓ 这是上次拆解的结果，已自动保存在「目标拆解」里。想换一版可以在下面告诉 AI 你的要求。</div>';
+  }
+  h+='<div class="gp-res-head"><span>选你要做的阶段目标（可多选）</span>'+(cached?'<span class="src-tag calc">缓存结果</span>':'<span class="src-tag ai">AI 生成</span>')+'</div>';
+  GP_ITEMS.forEach(function(it,i){
+    var on=!!GP_PICKED[i];
+    h+='<div class="gp-res-card'+(on?' on':'')+'" data-i="'+i+'" onclick="gpTogglePick(this)">'+
+      '<div class="gp-res-top"><div class="gp-res-cb'+(on?' checked':'')+'">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'')+'</div>'+
+      '<div class="gp-res-name">'+esc(it.name)+'</div></div>'+
+      '<div class="gp-res-tags">'+(it.type?'<span class="gp-type">'+esc(it.type)+'</span>':'')+(it.months?'<span class="gp-months">'+esc(it.months)+'</span>':'')+'</div>'+
+      (it.why?'<div class="gp-res-why">'+esc(it.why)+'</div>':'')+
+      '<div class="gp-res-ms">';
+    (it.milestones||[]).forEach(function(m){
+      h+='<div class="gp-res-m"><div class="gp-res-mname">'+esc(m.name)+'</div><div class="gp-res-tasks">'+(m.tasks||[]).map(function(t){return '<div class="gp-res-task">· '+esc(t)+'</div>';}).join('')+'</div></div>';
+    });
+    h+='</div></div>';
+  });
+  var n=Object.keys(GP_PICKED).filter(function(k){return GP_PICKED[k];}).length;
+  h+='<div class="gp-res-actions"><button class="gp-sheet-btn" id="gp-save-btn" onclick="gpSavePicked()">把选中的设为当前目标（'+n+'）</button>'+
+    '<button class="gp-sheet-btn ghost" onclick="closeGoalPlan()">取消</button></div>';
+  h+='<div class="gp-refine"><div class="gp-refine-label">不太满意？告诉 AI 下一次怎么改</div>'+
+    '<textarea class="gp-refine-note" id="gp-refine-note" maxlength="180" placeholder="例如：更具体一点、更偏向技术提升、减少考证、多给项目实战…">'+esc(GP_FEEDBACK||'')+'</textarea>'+
+    '<button class="gp-refine-btn" id="gp-refine-btn" onclick="gpRegenerate()">按这个要求重新拆</button></div>';
+  body.innerHTML=h;
+}
+function gpRegenerate(){
+  var el=document.getElementById('gp-refine-note');
+  var v=el?el.value.trim():'';
+  if(!v){showToast('先写下你希望下一次怎么调整');if(el)el.focus();return;}
+  GP_FEEDBACK=v;
+  gpStartPlan(v);
+}
+function gpTogglePick(el){
+  var i=parseInt(el.dataset.i,10);
+  GP_PICKED[i]=!GP_PICKED[i];
+  el.classList.toggle('on',GP_PICKED[i]);
+  var cb=el.querySelector('.gp-res-cb');
+  if(cb){
+    cb.classList.toggle('checked',GP_PICKED[i]);
+    cb.innerHTML=GP_PICKED[i]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'';
+  }
+  var n=Object.keys(GP_PICKED).filter(function(k){return GP_PICKED[k];}).length;
+  var sb=document.getElementById('gp-save-btn');
+  if(sb)sb.textContent='把选中的设为当前目标（'+n+'）';
+  gpSavePlan(GP_GOAL,GP_ITEMS,GP_PICKED,GP_NOTE,GP_FEEDBACK);
+}
+function gpSavePicked(){
+  var picked=GP_ITEMS.filter(function(_,i){return GP_PICKED[i];});
+  if(!picked.length){showToast('至少选一个动作');return;}
+  var gs=[];
+  try{gs=JSON.parse(localStorage.getItem('cos_goals_data')||'[]');}catch(e){gs=[];}
+  if(!Array.isArray(gs))gs=[];
+  var added=0;
+  picked.forEach(function(it,idx){
+    var title='🎯 '+it.name;
+    if(gs.some(function(x){return (x.title||'').replace(/^🎯\s*/,'')===it.name;}))return;
+    gs.unshift({
+      id:'goal-'+Date.now()+'-'+idx,
+      title:title,
+      desc:(it.why||'')+(GP_GOAL?'（来自「'+GP_GOAL+'」拆解）':''),
+      sourceGoal:GP_GOAL||'',
+      stages:[],start:'',end:'',progress:0,theme:'teal',
+      milestones:(it.milestones||[]).map(function(m,mi){
+        return {name:m.name,desc:'',done:false,current:mi===0,subtasks:(m.tasks||[]).map(function(t){return{name:t,done:false};})};
+      })
+    });
+    added++;
+  });
+  try{localStorage.setItem('cos_goals_data',JSON.stringify(gs));}catch(e){console.warn('[career-vision] cos_goals_data 写入失败',e);}
+  gpSavePlan(GP_GOAL,GP_ITEMS,GP_PICKED,GP_NOTE,GP_FEEDBACK);
+  closeGoalPlan();
+  render();
+  showToast(added?('已设为当前目标：'+added+' 个，可在首页查看'):'这些动作已经在你的当前目标里了');
+}
+
+render();
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>

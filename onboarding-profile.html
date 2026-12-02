@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+    <meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>先认识一下 · Career OS</title>
+    <script src="js/storage-scope.js"></script>
+    <script src="js/demo-mode.js"></script>
+    <style>
+        :root{
+            --primary:#0F766E;--primary-hover:#0D6B63;--primary-light:#14B8A6;
+            --primary-50:#F0FDFA;--primary-100:#CCFBF1;--primary-200:#99F6E4;
+            --white:#FFFFFF;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;
+            --gray-300:#CBD5E1;--gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;--gray-900:#0F172A;
+            --accent:#F59E0B;--shadow-sm:0 1px 3px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.02);
+            --shadow-md:0 2px 8px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.02);
+            --radius-md:16px;--radius-lg:22px;--safe-b:env(safe-area-inset-bottom,0px);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:calc(15px * var(--cos-fs,1))}
+        .app{max-width:var(--cos-w,430px);margin:0 auto;min-height:100vh;background:var(--gray-50);padding-bottom:calc(32px + var(--safe-b))}
+        .topbar{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(248,250,252,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+        .brand{display:flex;align-items:center;gap:9px;font-size:calc(18px * var(--cos-fs,1));font-weight:700;letter-spacing:-.03em}
+        .brand-icon{width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid var(--primary-100);box-shadow:0 2px 8px rgba(15,118,110,.10);display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(14px * var(--cos-fs,1));font-weight:800}
+        .step{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);border:1px solid var(--gray-200);background:#fff;border-radius:100px;padding:6px 11px}
+        .wrap{padding:12px 20px 0}
+        .intro{padding:12px 0 20px}
+        .kicker{display:inline-flex;align-items:center;gap:6px;font-size:calc(12px * var(--cos-fs,1));font-weight:700;letter-spacing:.06em;color:var(--primary);background:var(--primary-50);border:1px solid var(--primary-100);border-radius:100px;padding:6px 11px;margin-bottom:14px}
+        .dot{width:6px;height:6px;border-radius:50%;background:var(--primary-light)}
+        h1{font-size:calc(28px * var(--cos-fs,1));line-height:1.35;letter-spacing:-.04em;margin-bottom:10px}
+        .sub{font-size:calc(15px * var(--cos-fs,1));line-height:1.8;color:var(--gray-500);max-width:340px}
+
+        /* 个人资料预览：背景 + 头像 */
+        .profile-card{position:relative;background:#fff;border:1px solid var(--gray-200);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:18px}
+        .profile-cover{position:relative;height:124px;background:linear-gradient(135deg,#0D5F59,#2FA37F);background-size:cover;background-position:center}
+        .cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.02),rgba(15,23,42,.20))}
+        .cover-btn{position:absolute;right:12px;top:12px;z-index:2;border:1px solid rgba(255,255,255,.24);background:rgba(15,23,42,.24);color:#fff;border-radius:100px;padding:7px 11px;font-family:inherit;font-size:calc(12px * var(--cos-fs,1));font-weight:600;backdrop-filter:blur(8px);cursor:pointer}
+        .profile-avatar{position:absolute;left:18px;bottom:-34px;z-index:3;width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:linear-gradient(145deg,#0F766E,#2FA37F);display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(28px * var(--cos-fs,1));font-weight:800;overflow:hidden;box-shadow:0 6px 16px rgba(15,23,42,.14);cursor:pointer}
+        .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+        .avatar-edit{position:absolute;left:66px;bottom:-28px;z-index:4;width:26px;height:26px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:calc(15px * var(--cos-fs,1));font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(15,118,110,.26);cursor:pointer}
+        .profile-body{padding:44px 18px 17px}
+        .preview-name{font-size:calc(20px * var(--cos-fs,1));font-weight:800;color:var(--gray-900);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+        .preview-meta{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-400);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .style-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--gray-100);min-width:0}
+        .style-label{flex:0 0 auto;font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-500)}
+        .swatches{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+        .swatch{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--gray-200);cursor:pointer;padding:0}
+        .swatch[data-banner="default"]{background:linear-gradient(135deg,#0D5F59,#2FA37F)}
+        .swatch[data-banner="ocean"]{background:linear-gradient(135deg,#1E3A8A,#60A5FA)}
+        .swatch[data-banner="sunset"]{background:linear-gradient(135deg,#9A3412,#FBBF24)}
+        .swatch[data-banner="forest"]{background:linear-gradient(135deg,#14532D,#4ADE80)}
+        .swatch[data-banner="grape"]{background:linear-gradient(135deg,#581C87,#C084FC)}
+        .swatch[data-banner="pink"]{background:linear-gradient(135deg,#831843,#F472B6)}
+        .swatch.on{box-shadow:0 0 0 2px var(--primary)}
+        .letter-btn{flex:0 0 auto;margin-left:auto;border:none;background:none;color:var(--gray-400);font-family:inherit;font-size:calc(12px * var(--cos-fs,1));font-weight:600;padding:5px 0;cursor:pointer}
+
+        .card{background:#fff;border:1px solid var(--gray-200);border-radius:22px;padding:20px 18px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+        .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+        .card-h b{font-size:calc(16px * var(--cos-fs,1));color:var(--gray-900)}
+        .card-h span{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);white-space:nowrap}
+        .field{margin-bottom:16px}
+        .field:last-child{margin-bottom:0}
+        .field label{display:block;font-size:calc(13px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);margin-bottom:7px}
+        .field input,.field select,.field textarea{width:100%;border:1px solid var(--gray-200);border-radius:13px;background:var(--gray-50);padding:13px 14px;font-family:inherit;font-size:calc(15px * var(--cos-fs,1));color:var(--gray-900);outline:none;transition:border-color .18s,background .18s}
+        .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary-200);background:#fff}
+        .field textarea{resize:none;height:82px;line-height:1.65}
+        .field input::placeholder,.field textarea::placeholder{color:var(--gray-400)}
+        .seg{display:flex;background:var(--gray-100);border-radius:13px;padding:4px;gap:4px}
+        .seg button{flex:1;border:none;background:transparent;border-radius:10px;padding:10px 8px;font-family:inherit;font-size:calc(14px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);cursor:pointer}
+        .seg button.on{background:#fff;color:var(--primary);box-shadow:var(--shadow-sm)}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .worker-fields{display:none}
+        .worker-fields.show{display:block}
+        .student-fields.hide{display:none}
+        .form-note{display:flex;gap:8px;align-items:flex-start;font-size:calc(12px * var(--cos-fs,1));line-height:1.65;color:var(--gray-400);padding:0 4px 18px}
+        .form-note b{color:var(--primary);flex-shrink:0}
+        .actions{display:flex;flex-direction:column;gap:10px;padding-top:2px}
+        .btn{border:none;border-radius:15px;padding:16px;font-family:inherit;font-size:calc(16px * var(--cos-fs,1));font-weight:700;cursor:pointer;transition:transform .15s,opacity .15s}
+        .btn:active{transform:scale(.985);opacity:.9}
+        .btn-primary{background:var(--gray-900);color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.14)}
+        .btn-ghost{background:transparent;color:var(--gray-400);font-weight:600;font-size:calc(13px * var(--cos-fs,1));padding:10px}
+        .privacy{font-size:calc(12px * var(--cos-fs,1));line-height:1.65;color:var(--gray-400);text-align:center;margin-top:14px}
+        .upload-tip{font-size:calc(11px * var(--cos-fs,1));line-height:1.6;color:var(--gray-400);margin:-6px 2px 16px;text-align:center}
+        .toast{position:fixed;left:50%;bottom:calc(34px + var(--safe-b));transform:translate(-50%,12px);background:rgba(15,23,42,.92);color:#fff;font-size:calc(13px * var(--cos-fs,1));padding:10px 17px;border-radius:100px;opacity:0;pointer-events:none;transition:all .22s;z-index:99999;width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+        .toast.show{opacity:1;transform:translate(-50%,0)}
+        /* 头像 / 背景上传后的拖动缩放裁剪 */
+        .crop-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+        .crop-overlay.show{display:flex;animation:fadeIn .22s ease both}
+        .crop-sheet{width:100%;max-width:390px;max-height:calc(100vh - 40px);overflow-y:auto;background:#fff;border-radius:22px;padding:18px 16px calc(16px + var(--safe-b));box-shadow:0 20px 60px rgba(15,23,42,.22)}
+        .crop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+        .crop-head b{font-size:calc(17px * var(--cos-fs,1));color:var(--gray-900)}
+        .crop-close{border:none;background:var(--gray-100);color:var(--gray-500);width:30px;height:30px;border-radius:50%;font-size:calc(18px * var(--cos-fs,1));line-height:1;font-family:inherit;cursor:pointer}
+        .crop-help{font-size:calc(11px * var(--cos-fs,1));line-height:1.6;color:var(--gray-400);margin-bottom:13px}
+        .crop-stage{position:relative;overflow:hidden;margin:0 auto 14px;background:#111827;touch-action:none;cursor:grab;user-select:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+        .crop-stage.banner{border-radius:14px}
+        .crop-stage.avatar{border-radius:50%}
+        .crop-stage.grabbing{cursor:grabbing}
+        .crop-stage img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+        .crop-stage::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+        .crop-tools{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 2px}
+        .crop-tools span{font-size:calc(12px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);white-space:nowrap}
+        .crop-zoom{flex:1;accent-color:var(--primary);min-width:0}
+        .crop-actions{display:flex;gap:10px}
+        .crop-btn{flex:1;border:none;border-radius:13px;padding:13px 12px;font-family:inherit;font-size:calc(14px * var(--cos-fs,1));font-weight:700;cursor:pointer}
+        .crop-btn.ghost{background:var(--gray-100);color:var(--gray-500)}
+        .crop-btn.primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(15,118,110,.18)}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @media(max-width:360px){h1{font-size:calc(26px * var(--cos-fs,1))}.wrap{padding-left:16px;padding-right:16px}.profile-body{padding-left:16px;padding-right:16px}.card{padding:18px 16px}.grid2{gap:10px}}
+    </style>
+</head>
+<body>
+<div class="app">
+    <nav class="topbar">
+        <div class="brand"><div class="brand-icon"><img src="assets/logo-mark.png?v=3" alt="" width="26" height="26" style="display:block;width:26px;height:26px"></div><span>Career OS</span></div>
+        <span class="step">基础资料 · 1 分钟</span>
+    </nav>
+
+    <div class="wrap">
+        <div class="intro">
+            <div class="kicker"><span class="dot"></span><span id="kickerText">先认识一下</span></div>
+            <h1 id="pageTitle">先留一个称呼吧</h1>
+            <p class="sub" id="pageSub">这些信息只用在本机，帮我更准确地读你的简历和目标；之后可以在「我的 → 编辑个人资料」随时修改。</p>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-cover" id="coverPreview">
+                <button class="cover-btn" onclick="pickBanner()">换背景</button>
+                <div class="cover-shade"></div>
+                <div class="profile-avatar" id="avatarPreview" onclick="pickAvatar()">?</div>
+                <button class="avatar-edit" onclick="event.stopPropagation();pickAvatar()" aria-label="更换头像">＋</button>
+            </div>
+            <div class="profile-body">
+                <div class="preview-name" id="previewName">还没填名字</div>
+                <div class="preview-meta" id="previewMeta">学生 · 学校 / 专业 / 年级</div>
+                <div class="style-row">
+                    <span class="style-label">背景</span>
+                    <div class="swatches" id="swatches">
+                        <button class="swatch on" data-banner="default" onclick="setBanner('default')" aria-label="默认青绿"></button>
+                        <button class="swatch" data-banner="ocean" onclick="setBanner('ocean')" aria-label="海蓝"></button>
+                        <button class="swatch" data-banner="sunset" onclick="setBanner('sunset')" aria-label="日落橙"></button>
+                        <button class="swatch" data-banner="forest" onclick="setBanner('forest')" aria-label="森林绿"></button>
+                        <button class="swatch" data-banner="grape" onclick="setBanner('grape')" aria-label="葡萄紫"></button>
+                        <button class="swatch" data-banner="pink" onclick="setBanner('pink')" aria-label="莓果粉"></button>
+                    </div>
+                    <button class="letter-btn" onclick="useLetterAvatar()">用首字母</button>
+                </div>
+            </div>
+        </div>
+        <div class="upload-tip">支持 50MB 以内的背景/头像图片；上传后可拖动、缩放，裁出想展示的部分</div>
+
+        <div class="card">
+            <div class="card-h"><b>基础信息</b><span>称呼必填</span></div>
+            <div class="field">
+                <label for="pfName">称呼 / 昵称</label>
+                <input id="pfName" maxlength="20" placeholder="例如：小满" autocomplete="nickname">
+            </div>
+            <div class="field">
+                <label>身份</label>
+                <div class="seg" id="identitySeg">
+                    <button type="button" class="on" data-identity="student" onclick="setIdentity('student')">大学生</button>
+                    <button type="button" data-identity="worker" onclick="setIdentity('worker')">职场人</button>
+                </div>
+            </div>
+            <div class="student-fields" id="studentFields">
+                <div class="field">
+                    <label for="pfSchool">学校</label>
+                    <input id="pfSchool" maxlength="30" placeholder="例如：XX 大学">
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <label for="pfMajor">专业</label>
+                        <input id="pfMajor" maxlength="30" placeholder="例如：工商管理">
+                    </div>
+                    <div class="field">
+                        <label for="pfGrade">年级</label>
+                        <select id="pfGrade">
+                            <option value="">选择年级</option>
+                            <option>大一</option><option>大二</option><option>大三</option><option>大四</option><option>研究生</option><option>已毕业</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="worker-fields" id="workerFields">
+                <div class="field">
+                    <label for="pfCompany">公司 / 当前岗位</label>
+                    <input id="pfCompany" maxlength="40" placeholder="例如：某公司 · 产品设计师">
+                </div>
+            </div>
+            <div class="field">
+                <label for="pfBio">一句话介绍（可选）</label>
+                <textarea id="pfBio" maxlength="60" placeholder="例如：想用数据把商业问题讲清楚的准数据分析师"></textarea>
+            </div>
+        </div>
+
+        <div class="form-note"><b>隐私</b><span>资料默认只保存在这台设备的浏览器里；使用 AI 对话时，会把目标岗位、必要的个人资料、长期记忆、目标拆解和准备现状的必要片段发给模型，不落盘。</span></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="saveBtn" onclick="saveProfile()">保存，开始新手主线</button>
+            <button class="btn btn-ghost" onclick="skipProfile()">先跳过，稍后在「我的」补</button>
+        </div>
+        <div class="privacy">头像和背景只用于个人资料展示，不会进入 AI 分析。</div>
+    </div>
+</div>
+
+<input type="file" id="avatarFile" accept="image/*" hidden>
+<input type="file" id="bannerFile" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<!-- 上传后裁剪：框内就是最终展示区域 -->
+<div class="crop-overlay" id="crop-overlay">
+    <div class="crop-sheet">
+        <div class="crop-head"><b id="crop-title">调整背景</b><button class="crop-close" type="button" onclick="closeCropper()" aria-label="关闭">×</button></div>
+        <div class="crop-help" id="crop-help">拖动图片移动位置，用滑块缩放；框内就是最终展示区域。</div>
+        <div class="crop-stage banner" id="crop-stage"><img id="crop-img" alt="待裁剪图片"></div>
+        <div class="crop-tools"><span>缩放</span><input class="crop-zoom" id="crop-zoom" type="range" min="100" max="300" value="100" aria-label="图片缩放"></div>
+        <div class="crop-actions"><button class="crop-btn ghost" type="button" onclick="closeCropper()">取消</button><button class="crop-btn primary" type="button" onclick="applyCrop()">使用这张</button></div>
+    </div>
+</div>
+
+<script>
+window.COS_MOBILE_BACK = function(){ window.location.href = 'login.html'; };
+
+var PROFILE_KEY = 'cos_profile_data';
+var currentIdentity = 'student';
+var from = '';
+var state = { avatar:'letter', banner:'default', color1:'#0F766E', color2:'#2FA37F' };
+
+var BANNERS = {
+    default:{ css:'linear-gradient(135deg,#0D5F59,#2FA37F)', c1:'#0F766E', c2:'#2FA37F' },
+    ocean:{ css:'linear-gradient(135deg,#1E3A8A,#60A5FA)', c1:'#1D4ED8', c2:'#60A5FA' },
+    sunset:{ css:'linear-gradient(135deg,#9A3412,#FBBF24)', c1:'#C2410C', c2:'#F59E0B' },
+    forest:{ css:'linear-gradient(135deg,#14532D,#4ADE80)', c1:'#166534', c2:'#34D399' },
+    grape:{ css:'linear-gradient(135deg,#581C87,#C084FC)', c1:'#6B21A8', c2:'#A855F7' },
+    pink:{ css:'linear-gradient(135deg,#831843,#F472B6)', c1:'#9D174D', c2:'#EC4899' }
+};
+
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+}
+function readProfile(){
+    try{
+        var p = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+        return (p && typeof p === 'object') ? p : {};
+    }catch(e){ return {}; }
+}
+function bannerCss(name){
+    return (BANNERS[name] || BANNERS.default).css;
+}
+function paintBanner(){
+    var cover = $('coverPreview');
+    if(state.banner.indexOf('img:') === 0){
+        cover.style.backgroundImage = "url('" + state.banner.slice(4) + "')";
+    }else{
+        cover.style.backgroundImage = 'none';
+        cover.style.background = bannerCss(state.banner);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function(el){
+        el.classList.toggle('on', state.banner === el.getAttribute('data-banner'));
+    });
+}
+function setBanner(name){
+    if(!BANNERS[name]) return;
+    state.banner = name;
+    state.color1 = BANNERS[name].c1;
+    state.color2 = BANNERS[name].c2;
+    paintBanner();
+    renderAvatar();
+}
+function renderAvatar(){
+    var box = $('avatarPreview');
+    var initial = (($('pfName').value || '').trim().charAt(0)) || '?';
+    if(state.avatar.indexOf('img:') === 0){
+        box.innerHTML = '<img src="' + state.avatar.slice(4) + '" alt="头像">';
+        box.style.background = '#fff';
+    }else{
+        box.innerHTML = '<span>' + escapeHtml(initial) + '</span>';
+        box.style.background = 'linear-gradient(145deg,' + state.color1 + ',' + state.color2 + ')';
+    }
+}
+function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+}
+function useLetterAvatar(){
+    state.avatar = 'letter';
+    renderAvatar();
+    toast('已使用名字首字母头像');
+}
+function pickAvatar(){ $('avatarFile').click(); }
+function pickBanner(){ $('bannerFile').click(); }
+
+/* 大图先按最长边降采样，再进入裁剪；最终只把裁好的压缩图存 localStorge */
+var MAX_IMAGE_BYTES = 50 * 1024 * 1024;
+var CROP = { type:'banner', source:null, sw:0, sh:0, vw:0, vh:0, baseScale:1, zoom:1, dispW:0, dispH:0, x:0, y:0, dragging:false, startX:0, startY:0, startLeft:0, startTop:0 };
+function openCropper(file, type){
+    if(!file || !/^image\//.test(file.type || '')){ toast('请选择图片文件'); return; }
+    if(file.size > MAX_IMAGE_BYTES){ toast('图片不要超过 50MB'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+        var maxSide = type === 'avatar' ? 1600 : 3200;
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        startCropEditor(cv, type);
+    };
+    img.onerror = function(){
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        toast('图片读取失败，换一张试试');
+    };
+    img.src = url;
+}
+function startCropEditor(source, type){
+    CROP.type = type;
+    CROP.source = source;
+    CROP.sw = source.width || source.naturalWidth || 1;
+    CROP.sh = source.height || source.naturalHeight || 1;
+    CROP.dragging = false;
+    var title = $('crop-title');
+    var help = $('crop-help');
+    var stage = $('crop-stage');
+    if(title) title.textContent = type === 'avatar' ? '调整头像' : '调整背景';
+    if(help) help.textContent = type === 'avatar'
+        ? '拖动图片移动位置，用滑块缩放；圆形框内就是最终头像。'
+        : '拖动图片移动位置，用滑块缩放；框内就是最终背景。';
+    if(stage){ stage.className = 'crop-stage ' + type; }
+    var preview = $('crop-img');
+    if(preview) preview.src = source.toDataURL('image/jpeg', 0.86);
+    $('crop-overlay').classList.add('show');
+    requestAnimationFrame(function(){ layoutCropper(); });
+}
+function layoutCropper(){
+    var stage = $('crop-stage');
+    if(!stage || !CROP.source) return;
+    var sheet = document.querySelector('.crop-sheet');
+    var contentW = Math.max(180, (sheet ? sheet.clientWidth : window.innerWidth - 40) - 32);
+    var maxW = CROP.type === 'avatar' ? Math.min(260, contentW) : Math.min(350, contentW);
+    var vw = Math.max(180, Math.round(maxW));
+    var ratio = 1;
+    if(CROP.type === 'banner'){
+        var cover = $('coverPreview');
+        ratio = (cover && cover.clientWidth ? cover.clientWidth : 390) / (cover && cover.clientHeight ? cover.clientHeight : 124);
+        if(!isFinite(ratio) || ratio < 2.2) ratio = 2.2;
+    }
+    var vh = CROP.type === 'avatar' ? vw : Math.max(58, Math.round(vw / ratio));
+    stage.style.width = vw + 'px';
+    stage.style.height = vh + 'px';
+    CROP.vw = vw;
+    CROP.vh = vh;
+    CROP.baseScale = Math.max(vw / CROP.sw, vh / CROP.sh);
+    CROP.zoom = 1;
+    CROP.dispW = CROP.sw * CROP.baseScale;
+    CROP.dispH = CROP.sh * CROP.baseScale;
+    CROP.x = (vw - CROP.dispW) / 2;
+    CROP.y = (vh - CROP.dispH) / 2;
+    var zoom = $('crop-zoom');
+    if(zoom) zoom.value = 100;
+    updateCropImage();
+}
+function updateCropImage(){
+    var img = $('crop-img');
+    if(!img || !CROP.source) return;
+    var scale = CROP.baseScale * CROP.zoom;
+    CROP.dispW = CROP.sw * scale;
+    CROP.dispH = CROP.sh * scale;
+    CROP.x = Math.min(0, Math.max(CROP.vw - CROP.dispW, CROP.x));
+    CROP.y = Math.min(0, Math.max(CROP.vh - CROP.dispH, CROP.y));
+    img.style.width = CROP.dispW + 'px';
+    img.style.height = CROP.dispH + 'px';
+    img.style.left = CROP.x + 'px';
+    img.style.top = CROP.y + 'px';
+}
+function setCropZoom(z){
+    z = Math.max(1, Math.min(3, Number(z) || 1));
+    var cx = CROP.vw / 2;
+    var cy = CROP.vh / 2;
+    var r = z / CROP.zoom;
+    CROP.x = cx - (cx - CROP.x) * r;
+    CROP.y = cy - (cy - CROP.y) * r;
+    CROP.zoom = z;
+    updateCropImage();
+}
+function cropPointerDown(e){
+    if(!CROP.source) return;
+    e.preventDefault();
+    CROP.dragging = true;
+    CROP.startX = e.clientX;
+    CROP.startY = e.clientY;
+    CROP.startLeft = CROP.x;
+    CROP.startTop = CROP.y;
+    var stage = $('crop-stage');
+    if(stage){
+        stage.classList.add('grabbing');
+        try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    }
+}
+function cropPointerMove(e){
+    if(!CROP.dragging) return;
+    e.preventDefault();
+    CROP.x = CROP.startLeft + (e.clientX - CROP.startX);
+    CROP.y = CROP.startTop + (e.clientY - CROP.startY);
+    updateCropImage();
+}
+function cropPointerUp(e){
+    if(!CROP.dragging) return;
+    CROP.dragging = false;
+    var stage = $('crop-stage');
+    if(stage){
+        stage.classList.remove('grabbing');
+        try{ stage.releasePointerCapture(e.pointerId); }catch(err){}
+    }
+}
+function closeCropper(){
+    var ov = $('crop-overlay');
+    if(ov) ov.classList.remove('show');
+    CROP.source = null;
+    CROP.dragging = false;
+    var img = $('crop-img');
+    if(img) img.removeAttribute('src');
+}
+function applyCrop(){
+    if(!CROP.source) return;
+    var outW = CROP.type === 'avatar' ? 640 : 1600;
+    var outH = Math.round(outW * (CROP.vh / CROP.vw));
+    var scale = CROP.dispW / CROP.sw;
+    var sx = Math.max(0, -CROP.x / scale);
+    var sy = Math.max(0, -CROP.y / scale);
+    var sw = Math.min(CROP.sw - sx, CROP.vw / scale);
+    var sh = Math.min(CROP.sh - sy, CROP.vh / scale);
+    if(sw <= 0 || sh <= 0){ toast('裁剪区域异常，请重新选图'); return; }
+    var canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(CROP.source, sx, sy, sw, sh, 0, 0, outW, outH);
+    var dataUrl = canvas.toDataURL('image/jpeg', CROP.type === 'avatar' ? 0.88 : 0.82);
+    if(CROP.type === 'avatar'){
+        state.avatar = 'img:' + dataUrl;
+        renderAvatar();
+        toast('头像已更新');
+    }else{
+        state.banner = 'img:' + dataUrl;
+        paintBanner();
+        toast('背景已更新');
+    }
+    closeCropper();
+}
+function handleAvatarFile(e){
+    var file = e.target.files && e.target.files[0];
+    if(file) openCropper(file, 'avatar');
+    e.target.value = '';
+}
+function handleBannerFile(e){
+    var file = e.target.files && e.target.files[0];
+    if(file) openCropper(file, 'banner');
+    e.target.value = '';
+}
+function setIdentity(identity){
+    currentIdentity = identity === 'worker' ? 'worker' : 'student';
+    var student = $('studentFields');
+    var worker = $('workerFields');
+    var seg = $('identitySeg');
+    if(student) student.classList.toggle('hide', currentIdentity === 'worker');
+    if(worker) worker.classList.toggle('show', currentIdentity === 'worker');
+    if(seg) Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b){
+        b.classList.toggle('on', b.getAttribute('data-identity') === currentIdentity);
+    });
+    updatePreview();
+}
+function updatePreview(){
+    var name = ($('pfName').value || '').trim();
+    var school = ($('pfSchool').value || '').trim();
+    var major = ($('pfMajor').value || '').trim();
+    var grade = ($('pfGrade').value || '').trim();
+    var company = ($('pfCompany').value || '').trim();
+    $('previewName').textContent = name || '还没填名字';
+    if(currentIdentity === 'worker'){
+        $('previewMeta').textContent = '职场人' + (company ? ' · ' + company : ' · 公司 / 岗位');
+    }else{
+        var meta = [school, major, grade].filter(Boolean).join(' · ');
+        $('previewMeta').textContent = '学生' + (meta ? ' · ' + meta : ' · 学校 / 专业 / 年级');
+    }
+    $('pageTitle').textContent = name ? ('你好，' + name) : '先留一个称呼吧';
+    renderAvatar();
+}
+function saveProfile(){
+    var name = ($('pfName').value || '').trim();
+    if(!name){ toast('先填一个称呼，其他可以稍后补'); $('pfName').focus(); return; }
+    var p = readProfile();
+    p.name = name;
+    p.identity = currentIdentity;
+    p.bio = ($('pfBio').value || '').trim();
+    p.avatar = state.avatar;
+    p.banner = state.banner;
+    p.avatarText = name.charAt(0);
+    p.avatarColor = state.color1;
+    p.avatarColor2 = state.color2;
+    if(currentIdentity === 'worker'){
+        p.company = ($('pfCompany').value || '').trim();
+        p.school = '';
+        p.major = '';
+        p.grade = '';
+    }else{
+        p.school = ($('pfSchool').value || '').trim();
+        p.major = ($('pfMajor').value || '').trim();
+        p.grade = ($('pfGrade').value || '').trim();
+        p.company = '';
+    }
+    p.profileCompletedAt = new Date().toISOString();
+    try{
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+        localStorage.removeItem('cos_guest_profile_skipped');
+    }catch(e){
+        toast('保存失败，请检查浏览器存储空间');
+        return;
+    }
+    var btn = $('saveBtn');
+    btn.disabled = true;
+    btn.textContent = '已保存，正在进入…';
+    /* 统一回首页，并把 5 步新手导览设为「必须走完」 */
+    try{ localStorage.setItem('cos_first_run_tour', '1'); }catch(e){}
+    setTimeout(function(){ window.location.href = 'index.html'; }, 450);
+}
+function skipProfile(){
+    if(from === 'guest'){
+        try{ localStorage.setItem('cos_guest_profile_skipped', '1'); }catch(e){}
+    }
+    try{ localStorage.setItem('cos_first_run_tour', '1'); }catch(e){}
+    window.location.href = 'index.html';
+}
+function init(){
+    from = '';
+    try{
+        var q = new URLSearchParams(window.location.search || '');
+        from = q.get('from') || '';
+    }catch(e){}
+    var p = readProfile();
+    $('pfName').value = p.name || '';
+    $('pfSchool').value = p.school || '';
+    $('pfMajor').value = p.major || '';
+    $('pfGrade').value = p.grade || '';
+    $('pfCompany').value = p.company || '';
+    $('pfBio').value = p.bio || '';
+
+    state.avatar = p.avatar || 'letter';
+    state.banner = p.banner || 'default';
+    state.color1 = p.avatarColor || '#0F766E';
+    state.color2 = p.avatarColor2 || '#2FA37F';
+    if(state.banner.indexOf('img:') !== 0 && !BANNERS[state.banner]){
+        state.banner = 'default';
+        state.color1 = BANNERS.default.c1;
+        state.color2 = BANNERS.default.c2;
+    }
+    paintBanner();
+
+    setIdentity(p.identity === 'worker' ? 'worker' : 'student');
+    if(from === 'guest'){
+        $('kickerText').textContent = '游客模式';
+        $('pageSub').textContent = '你现在是游客。先留一个称呼，我就能开始读资料和岗位；游客数据只保存在这台设备，之后登录不会自动合并。';
+    }else if(from === 'register'){
+        $('kickerText').textContent = '注册完成';
+        $('pageSub').textContent = '账号已经建好了。补上基础资料，AI 工作台和岗位竞争力会读得更准；之后可以在「我的 → 编辑个人资料」随时修改。';
+    }else if(from === 'login'){
+        $('kickerText').textContent = '完善资料';
+        $('pageSub').textContent = '欢迎回来。账号里还没有基础资料，先补几项，AI 工作台和岗位竞争力会读得更准；之后可以在「我的 → 编辑个人资料」随时修改。';
+    }
+    $('avatarFile').addEventListener('change', handleAvatarFile);
+    $('bannerFile').addEventListener('change', handleBannerFile);
+    var stage = $('crop-stage');
+    if(stage){
+        stage.addEventListener('pointerdown', cropPointerDown);
+        stage.addEventListener('pointermove', cropPointerMove);
+        stage.addEventListener('pointerup', cropPointerUp);
+        stage.addEventListener('pointercancel', cropPointerUp);
+    }
+    var zoom = $('crop-zoom');
+    if(zoom) zoom.addEventListener('input', function(){ setCropZoom(Number(this.value) / 100); });
+    window.addEventListener('resize', function(){
+        var ov = $('crop-overlay');
+        if(ov && ov.classList.contains('show')) layoutCropper();
+    });
+    $('pfName').addEventListener('input', updatePreview);
+    $('pfSchool').addEventListener('input', updatePreview);
+    $('pfMajor').addEventListener('input', updatePreview);
+    $('pfGrade').addEventListener('change', updatePreview);
+    $('pfCompany').addEventListener('input', updatePreview);
+    updatePreview();
+    setTimeout(function(){ if(!p.name) $('pfName').focus(); }, 350);
+}
+init();
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>

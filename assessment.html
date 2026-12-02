@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<script src="js/desktop-shell.js"></script>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>职业测评 · Career OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+/* ============================================================
+   global.css | Career OS — 全局公共样式
+   所有页面共用，页面独有样式写在各自style内
+   ============================================================ */
+
+/* ── CSS 变量（全量超集） ── */
+:root {
+    --primary: #0F766E; --primary-hover: #0D6B63; --primary-light: #14B8A6;
+    --primary-50: #F0FDFA; --primary-100: #CCFBF1; --primary-200: #99F6E4;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1; --gray-400: #94A3B8; --gray-500: #64748B;
+    --gray-600: #475569; --gray-900: #0F172A;
+    --accent: #F59E0B; --accent-light: #FEF3C7;
+    --indigo: #6366F1; --indigo-light: #EEF2FF;
+    --rose: #F43F5E; --rose-light: #FFF1F2;
+    --violet: #8B5CF6; --violet-light: #F5F3FF;
+    --sky: #0EA5E9; --sky-light: #E0F2FE;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.04), 0 1px 4px rgba(0,0,0,0.02);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+    --radius-sm: 12px; --radius-md: 16px; --radius-lg: 22px; --radius-xl: 28px;
+    --nav-h: 56px; --tab-h: 60px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Reset ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* ── Body ── */
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── App 容器 ── */
+.app{max-width:var(--cos-w,430px);margin:0 auto;min-height:100vh;background:var(--gray-50);position:relative}
+
+/* ── 顶部导航栏（基础） ── */
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(248,250,252,0.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+
+/* ── 品牌标识（首页 / 设置页） ── */
+.nav-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:calc(17px * var(--cos-fs,1));color:var(--gray-900);letter-spacing:-0.03em}
+.nav-brand-icon{width:30px;height:30px;background:linear-gradient(145deg,var(--primary),var(--primary-light));border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(13px * var(--cos-fs,1));font-weight:800}
+
+/* ── AI 按钮（首页 / 设置页） ── */
+.nav-ai-btn{display:flex;align-items:center;gap:5px;padding:7px 13px 7px 10px;background:var(--gray-900);color:#fff;border:none;border-radius:100px;font-size:calc(12px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;position:relative;overflow:hidden;transition:all .2s}
+.nav-ai-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-100%);animation:shimmer 3s ease-in-out infinite}
+.nav-ai-btn:active{transform:scale(.95)}
+.nav-ai-btn svg{width:14px;height:14px;flex-shrink:0}
+
+/* ── 返回按钮（测评 / AI分析页） ── */
+.nav-back{display:flex;align-items:center;gap:6px;font-size:calc(14px * var(--cos-fs,1));font-weight:500;color:var(--gray-500);background:none;border:none;font-family:inherit;cursor:pointer;transition:color .2s;padding:4px 0}
+.nav-back:active{color:var(--gray-900)}
+.nav-back svg{width:18px;height:18px}
+
+/* ── 居中标题（测评 / AI分析页） ── */
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(15px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);letter-spacing:-.01em}
+
+/* ── 步骤文字 ── */
+.nav-step{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);font-weight:500}
+
+/* ── Screen 容器（测评 / AI分析页） ── */
+.screen{display:none;padding:20px;padding-bottom:80px;flex-direction:column}
+.screen.active{display:flex;animation:screenIn .4s cubic-bezier(.22,1,.36,1) both}
+
+/* ── 主按钮 ── */
+.btn-primary{width:100%;padding:13px 24px;background:linear-gradient(145deg,var(--primary),var(--primary-hover));color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.25);transition:all .2s}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{background:var(--gray-300);box-shadow:none;cursor:default}
+
+/* ── 描边按钮 ── */
+.btn-outline{width:100%;padding:13px 24px;background:transparent;color:var(--primary);border:1.5px solid var(--primary);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-outline:active{background:var(--primary-50);transform:scale(.98)}
+
+/* ── 底部操作栏 ── */
+.bottom-bar{position:sticky;bottom:0;padding:12px 20px;padding-bottom:calc(12px + var(--safe-b));background:rgba(248,250,252,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(226,232,240,.4);display:flex;gap:10px;align-items:center;z-index:50}
+
+/* ── 确认弹窗 ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:0 24px;opacity:0;transition:opacity .25s}
+.modal-overlay.show{opacity:1}
+.modal-box{background:#fff;border-radius:var(--radius-lg);padding:24px;max-width:320px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.15);transform:scale(.92);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.modal-overlay.show .modal-box{transform:scale(1)}
+.modal-title{font-size:calc(16px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.modal-desc{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:20px}
+.modal-btns{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:11px;background:var(--gray-100);color:var(--gray-600);border:none;border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.modal-cancel:active{background:var(--gray-200)}
+.modal-confirm{flex:1;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.modal-confirm:active{background:var(--primary-hover)}
+
+/* ── Toast 通知 ── */
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--gray-900);color:#fff;padding:10px 20px;border-radius:100px;font-size:calc(13px * var(--cos-fs,1));font-weight:500;z-index:99999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.12);width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Keyframes ── */
+@keyframes shimmer{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes softPop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
+@keyframes dotBounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+/* ── 响应式：桌面端 ── */
+@media(min-width:431px){body{background:#E2E8F0}.app{box-shadow:0 0 80px rgba(0,0,0,.08)}}
+
+/* ── 无障碍：减少动画 ── */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+    <script>
+/* ============================================================
+   store.js | Career OS — 全局数据存储
+   所有跨页面共享数据统一存放于此，使用 localStorage 持久化
+   ============================================================ */
+
+var Store = (function () {
+    var STORAGE_KEY = 'career_os_store';
+
+    // 默认数据结构
+    var _defaults = {
+        user: null,           // 用户账号信息 { id, name, email, ... }
+        assessment: null,     // 测评结果 { answers, scores, code, codeNames, profile, recommendedCareers }
+        careerGoal: null,     // 用户选定的职业目标数组 [{ name, dim, ... }]
+        timeline: null,       // 中长期目标
+        dailyTasks: null,     // 拆解后的每日任务数组
+        portfolio: null       // 用户上传的成果沉淀列表
+    };
+
+    // 当前内存数据
+    var _data = {};
+
+    // 从 localStorage 读取
+    function _load() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                _data = JSON.parse(raw);
+            } else {
+                _data = _deepClone(_defaults);
+            }
+        } catch (e) {
+            _data = _deepClone(_defaults);
+        }
+        // 确保每个字段都有默认值
+        for (var key in _defaults) {
+            if (_data[key] === undefined) {
+                _data[key] = _defaults[key];
+            }
+        }
+    }
+
+    // 保存到 localStorage
+    function _save() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(_data));
+        } catch (e) {
+            console.warn('[Store] localStorage 写入失败', e);
+        }
+    }
+
+    // 深拷贝
+    function _deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+    }
+
+    // 初始化
+    _load();
+
+    return {
+        /**
+         * 获取指定字段值
+         * @param {string} key - 字段名
+         * @returns {*} 字段值
+         */
+        get: function (key) {
+            if (key) return _data[key];
+            return _deepClone(_data);
+        },
+
+        /**
+         * 设置指定字段值并持久化
+         * @param {string} key - 字段名
+         * @param {*} value - 字段值
+         */
+        set: function (key, value) {
+            _data[key] = value;
+            _save();
+        },
+
+        /**
+         * 批量更新多个字段
+         * @param {Object} updates - { key1: value1, key2: value2, ... }
+         */
+        batch: function (updates) {
+            for (var key in updates) {
+                if (updates.hasOwnProperty(key)) {
+                    _data[key] = updates[key];
+                }
+            }
+            _save();
+        },
+
+        /**
+         * 清空所有数据，恢复默认值
+         */
+        clear: function () {
+            _data = _deepClone(_defaults);
+            _save();
+        },
+
+        /**
+         * 删除指定字段
+         * @param {string} key
+         */
+        remove: function (key) {
+            _data[key] = _defaults[key] !== undefined ? _defaults[key] : null;
+            _save();
+        },
+
+        /**
+         * 检查用户是否已完成测评
+         * @returns {boolean}
+         */
+        hasAssessment: function () {
+            return !!(_data.assessment && _data.assessment.code);
+        },
+
+        /**
+         * 检查用户是否已选定职业目标
+         * @returns {boolean}
+         */
+        hasCareerGoal: function () {
+            return !!(_data.careerGoal && _data.careerGoal.length > 0);
+        }
+    };
+})();
+
+</script>
+    <script>
+/* ============================================================
+   router.js | Career OS — 页面跳转辅助函数
+   所有页面跳转优先使用此模块，统一管理路由
+   ============================================================ */
+
+var Router = (function () {
+    // 基础路径（同目录下的页面）
+    var BASE = '';
+
+    return {
+        /**
+         * 跳转到指定页面
+         * @param {string} page - 页面文件名，如 'index.html'
+         */
+        go: function (page) {
+            window.location.href = BASE + page;
+        },
+
+        /** 跳转到首页 */
+        toIndex: function () {
+            this.go('index.html');
+        },
+
+        /** 跳转到职业测评页 */
+        toAssessment: function () {
+            this.go('assessment.html');
+        },
+
+        /** 跳转到AI深度分析页 */
+        toAiAnalysis: function () {
+            this.go('ai-analysis.html');
+        },
+
+        /** 跳转到AI对话页 */
+        toAiChat: function () {
+            this.go('ai-chat.html');
+        },
+
+        /** 跳转到设置页 */
+        toSettings: function () {
+            this.go('settings.html');
+        },
+
+        /** 跳转到登录页 */
+        toLogin: function () {
+            this.go('login.html');
+        },
+
+        /** 跳转到职业图景页 */
+        toCareerVision: function () {
+            this.go('career-vision.html');
+        },
+
+        /** 浏览器后退 */
+        back: function () {
+            window.history.back();
+        },
+
+        /**
+         * 获取当前页面名称
+         * @returns {string} 如 'index', 'assessment', 'ai-analysis' 等
+         */
+        currentPage: function () {
+            var path = window.location.pathname;
+            var file = path.substring(path.lastIndexOf('/') + 1);
+            return file.replace('.html', '');
+        }
+    };
+})();
+
+</script>
+    <script>
+/* ============================================================
+   auth.js | Career OS — 认证模块
+   阶段1：纯前端模拟，不接 Supabase
+   阶段2：接入 Supabase 真实认证
+   ============================================================ */
+
+var Auth = (function () {
+    return {
+        /**
+         * 检查用户是否已登录
+         * @returns {boolean}
+         */
+        isLoggedIn: function () {
+            return !!(Store && Store.get('user'));
+        },
+
+        /**
+         * 获取当前登录用户信息
+         * @returns {Object|null}
+         */
+        getUser: function () {
+            return Store ? Store.get('user') : null;
+        },
+
+        /**
+         * 模拟登录（阶段1）
+         * @param {Object} userData - 用户数据 { id, name, email }
+         */
+        login: function (userData) {
+            if (Store) {
+                Store.set('user', userData);
+            }
+        },
+
+        /**
+         * 退出登录
+         */
+        logout: function () {
+            if (Store) {
+                Store.set('user', null);
+            }
+        },
+
+        /**
+         * 需要登录时调用，未登录则跳转登录页
+         * @returns {boolean} 是否已登录
+         */
+        requireLogin: function () {
+            if (!this.isLoggedIn()) {
+                if (typeof Router !== 'undefined') {
+                    Router.toLogin();
+                }
+                return false;
+            }
+            return true;
+        }
+    };
+})();
+
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 页面覆盖：.app 需 overflow:hidden */
+.app{overflow:hidden}
+/* 页面覆盖：btn-primary 欢迎页带微光动效 */
+.btn-primary{max-width:320px;padding:15px 24px;font-size:calc(15px * var(--cos-fs,1));position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-100%);animation:shimmer 3s ease-in-out infinite}
+
+.progress-wrap{padding:0 20px;margin-top:4px}
+.progress-track{width:100%;height:4px;background:var(--gray-100);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:2px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+/* 欢迎页 */
+.welcome-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.welcome-icon{width:80px;height:80px;background:linear-gradient(145deg,var(--primary),var(--primary-light));border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:calc(36px * var(--cos-fs,1));margin-bottom:24px;box-shadow:0 8px 32px rgba(15,118,110,.2);animation:float 3s ease-in-out infinite}
+.welcome-title{font-size:calc(22px * var(--cos-fs,1));font-weight:800;color:var(--gray-900);letter-spacing:-.03em;margin-bottom:10px;line-height:1.3}
+.welcome-desc{font-size:calc(14px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;margin-bottom:8px;max-width:300px}
+.welcome-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 32px}
+.welcome-tag{font-size:calc(12px * var(--cos-fs,1));font-weight:500;padding:5px 14px;border-radius:100px;background:var(--gray-100);color:var(--gray-500)}
+.welcome-tag.teal{background:var(--primary-50);color:var(--primary)}
+.welcome-tag.amber{background:var(--accent-light);color:#B45309}
+.welcome-tag.indigo{background:var(--indigo-light);color:var(--indigo)}
+.welcome-meta{display:flex;gap:24px;margin-bottom:32px}
+.welcome-meta-item{display:flex;align-items:center;gap:6px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400)}
+.welcome-meta-item svg{width:15px;height:15px;color:var(--gray-300)}
+
+/* 题目页 */
+.page-indicator{display:flex;align-items:center;gap:8px;margin-bottom:20px;animation:fadeUp .4s ease both}
+.page-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-200);transition:all .3s}
+.page-dot.active{width:24px;border-radius:4px;background:var(--primary)}
+.page-dot.done{background:var(--primary-light)}
+.page-info{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);font-weight:500;margin-left:auto}
+
+.q-card{background:#fff;border-radius:var(--radius-lg);padding:18px;border:1px solid var(--gray-100);margin-bottom:24px;animation:fadeUp .4s ease both}
+.q-card:nth-child(2){animation-delay:.06s}
+.q-card:nth-child(3){animation-delay:.12s}
+.q-card:nth-child(4){animation-delay:.18s}
+.q-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.q-num{width:24px;height:24px;border-radius:7px;background:var(--primary-50);color:var(--primary);font-size:calc(11px * var(--cos-fs,1));font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-text{font-size:calc(14px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);line-height:1.4}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.likert-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.likert-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;border-radius:10px;border:1.5px solid var(--gray-200);background:#fff;cursor:pointer;transition:all .18s;font-family:inherit}
+.likert-btn:active{transform:scale(.97)}
+.likert-btn .lk-num{font-size:calc(14px * var(--cos-fs,1));font-weight:700;color:var(--gray-400);line-height:1}
+.likert-btn .lk-lb{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-500);line-height:1.2;white-space:nowrap}
+.likert-btn.sel{border-color:var(--primary);background:var(--primary-50);animation:softPop .3s ease both}
+.likert-btn.sel .lk-num{color:var(--primary)}
+.likert-btn.sel .lk-lb{color:var(--primary);font-weight:600}
+.result-tag{display:inline-block;margin-top:8px;font-size:calc(12px * var(--cos-fs,1));color:var(--gray-600);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:999px;padding:4px 12px;line-height:1.5}
+.result-dims-title{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin:18px 0 8px}
+.result-dims-title span{font-size:calc(11px * var(--cos-fs,1));font-weight:400;color:var(--gray-400);margin-left:4px}
+.src-tag{display:inline-block;font-size:calc(10px * var(--cos-fs,1));font-weight:600;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.src-tag.calc{color:var(--gray-500);background:var(--gray-100,#F1F5F9)}
+.src-tag.ai{color:#fff;background:var(--indigo)}
+.result-warn{font-size:calc(12px * var(--cos-fs,1));line-height:1.6;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;margin:12px 0}
+.result-section-note{font-size:calc(12px * var(--cos-fs,1));line-height:1.6;color:var(--gray-500);margin:-2px 0 10px}
+.career-tag{display:inline-block;font-size:calc(10px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);background:var(--gray-100,#F1F5F9);border-radius:5px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.career-tag.main{color:var(--primary);background:var(--primary-50)}
+.opt-btn{padding:9px 11px;border-radius:10px;border:1.5px solid var(--gray-200);background:#fff;font-size:calc(12px * var(--cos-fs,1));font-weight:500;color:var(--gray-600);line-height:1.35;cursor:pointer;transition:all .2s;font-family:inherit;text-align:left;min-height:38px;display:flex;align-items:center}
+.opt-btn:active{transform:scale(.97)}
+.opt-btn.sel{border-color:var(--primary);background:var(--primary-50);color:var(--primary);font-weight:600;animation:softPop .3s ease both}
+.btn-back2{padding:12px 20px;background:var(--gray-100);color:var(--gray-600);border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-back2:active{background:var(--gray-200)}
+.btn-back2:disabled{opacity:.3;cursor:default}
+.btn-next2{flex:1;padding:12px 24px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-next2:active{background:var(--primary-hover);transform:scale(.98)}
+.btn-next2:disabled{background:var(--gray-300);cursor:default}
+.btn-next2 svg{width:16px;height:16px}
+
+/* 结果页 */
+.result-body{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px}
+.result-hero{width:100%;background:linear-gradient(145deg,#0D5F59,var(--primary),var(--primary-light));border-radius:var(--radius-xl);padding:28px 24px;color:#fff;text-align:center;margin-bottom:24px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.result-hero::before{content:'';position:absolute;top:-30%;right:-15%;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.1) 0%,transparent 65%);border-radius:50%}
+.result-code{font-size:calc(32px * var(--cos-fs,1));font-weight:800;letter-spacing:.04em;margin-bottom:6px}
+.result-code-sub{font-size:calc(13px * var(--cos-fs,1));opacity:.85;line-height:1.5}
+.result-dims{width:100%;margin-bottom:24px;animation:fadeUp .4s ease .1s both}
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dim-label{width:28px;font-size:calc(12px * var(--cos-fs,1));font-weight:700;color:var(--gray-500);flex-shrink:0}
+.dim-name{width:48px;font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);flex-shrink:0}
+.dim-track{flex:1;height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+.dim-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.dim-fill.top{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.dim-fill.mid{background:linear-gradient(90deg,var(--indigo),#818CF8)}
+.dim-fill.low{background:var(--gray-300)}
+.dim-pct{width:28px;font-size:calc(11px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);text-align:right;flex-shrink:0}
+.dim-pct.top{color:var(--primary)}
+.dim-pct.mid{color:var(--indigo)}
+
+/* 人格解读 */
+.result-profile{width:100%;background:#fff;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--gray-100);margin-bottom:20px;animation:fadeUp .4s ease .15s both}
+.result-profile-title{font-size:calc(13px * var(--cos-fs,1));font-weight:700;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.result-profile-text{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-600);line-height:1.7}
+
+.result-section{width:100%;margin-bottom:20px;animation:fadeUp .4s ease .2s both}
+.result-section-title{font-size:calc(15px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.result-section-title svg{width:18px;height:18px;color:var(--primary)}
+.career-group-header{font-size:calc(12px * var(--cos-fs,1));font-weight:600;color:var(--gray-500);margin:14px 0 8px;display:flex;align-items:center;gap:5px}
+.career-group-header:first-child{margin-top:0}
+.career-group-sep{height:1px;background:var(--gray-200);margin:14px 0}
+.career-card{background:#fff;border-radius:var(--radius-md);padding:14px 16px;border:1px solid var(--gray-100);margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s}
+.career-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.career-card:active{transform:scale(.98)}
+.career-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:calc(16px * var(--cos-fs,1))}
+.career-info{flex:1;min-width:0}
+.career-name{font-size:calc(14px * var(--cos-fs,1));font-weight:600;color:var(--gray-900);margin-bottom:2px}
+.career-dim{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400)}
+.career-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--gray-300);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .25s}
+.career-check.checked{background:var(--primary);border-color:var(--primary)}
+.career-check svg{width:11px;height:11px;color:#fff}
+
+.result-desc{font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500);line-height:1.6;text-align:center;max-width:300px;margin:8px auto 24px;animation:fadeUp .4s ease .3s both}
+.btn-danger{width:100%;padding:13px 24px;background:transparent;color:var(--gray-500);border:1.5px solid var(--gray-300);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-danger:active{background:var(--gray-100);transform:scale(.98)}
+
+/* 弹窗 */
+</style>
+<script src="growth-events.js"></script>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app">
+<nav class="top-nav" id="top-nav">
+<button class="nav-back" id="nav-back" onclick="goBack()" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>返回</span></button>
+<span class="nav-title" id="nav-title">职业测评</span>
+<span class="nav-step" id="nav-step"></span>
+</nav>
+<div class="progress-wrap" id="progress-wrap" style="display:none"><div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div></div>
+
+<div class="screen active" id="screen-welcome">
+<div class="welcome-body">
+<div class="welcome-icon" aria-hidden="true">🎯</div>
+<div class="welcome-title">发现你的职业方向</div>
+<div class="welcome-desc">基于霍兰德职业兴趣理论，用 24 道五点量表题（含反向题）测出你的 RIASEC 六维倾向与类型代码，约 4 分钟。测评本身由算法计算，深度分析由 AI 完成。</div>
+<div class="welcome-tags"><span class="welcome-tag teal">RIASEC 六维度</span><span class="welcome-tag amber">24 道题 · 约 4 分钟</span><span class="welcome-tag indigo">算法测评 + AI 深度分析</span></div>
+<div class="welcome-meta">
+<div class="welcome-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>约 5 分钟</div>
+<div class="welcome-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/></svg>4 页 · 每页 4 题</div>
+</div>
+<button class="btn-primary" onclick="startQuiz()" aria-label="开始测评">开始测评 →</button>
+</div>
+</div>
+
+<div class="screen" id="screen-question">
+<div id="question-area"></div>
+<div class="bottom-bar">
+<button class="btn-back2" id="btn-prev" onclick="prevPage()" disabled aria-label="上一页">上一页</button>
+<button class="btn-next2" id="btn-next" onclick="nextPage()" disabled aria-label="下一页"><span id="btn-next-text">下一页</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+</div>
+
+<div class="screen" id="screen-result">
+<div class="result-body" id="result-body"></div>
+<div class="bottom-bar" style="flex-direction:column;gap:10px">
+<button class="btn-primary" onclick="saveSelectedCareers()" aria-label="保存所选职业为我的目标" style="max-width:100%">保存所选职业为我的目标</button>
+<button class="btn-outline" onclick="goPickGoalFromAssessment()" aria-label="我的目标不在推荐里，去岗位库自己选择" style="max-width:100%">我的目标不在里面，我要自己选择目标</button>
+<button class="btn-outline" onclick="goToAiAnalysis()" aria-label="跳转AI深度分析获取具体职业目标">跳转AI深度分析获取具体职业目标</button>
+<button class="btn-outline" onclick="goToCareerVision()" aria-label="查看职业图景" style="max-width:100%">查看职业图景</button>
+<button class="btn-danger" onclick="resetQuizConfirm()" aria-label="重新测评">重新测评</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modal-overlay" style="display:none">
+<div class="modal-box">
+<div class="modal-title" id="modal-title"></div>
+<div class="modal-desc" id="modal-desc"></div>
+<div class="modal-btns">
+<button class="modal-cancel" onclick="closeModal()">取消</button>
+<button class="modal-confirm" id="modal-confirm" onclick="confirmModal()">确认</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+var QS=[
+{id:1,d:'R',text:'我喜欢动手做具体的东西，比如修理、搭建、制作。'},
+{id:2,d:'I',text:'我喜欢把复杂问题拆开，弄清背后的原理。'},
+{id:3,d:'A',text:'我喜欢用文字、画面或设计表达自己的想法。'},
+{id:4,d:'S',text:'我喜欢听别人倾诉，并帮他们梳理情绪。'},
+{id:5,d:'E',text:'我喜欢牵头组织，推动大家朝一个方向走。'},
+{id:6,d:'C',text:'我喜欢把事情整理得井井有条、有清单有秩序。'},
+{id:7,d:'R',text:'比起讨论方案，我更愿意直接上手试，在操作中找到办法。'},
+{id:8,d:'I',text:'遇到陌生问题，我习惯先查资料、做分析再行动。'},
+{id:9,d:'A',rev:true,text:'我更喜欢沿用成熟的表达方式，不太想标新立异。'},
+{id:10,d:'S',rev:true,text:'我尽量避免花时间去处理别人的情绪和需求。'},
+{id:11,d:'E',rev:true,text:'我不太愿意牵头组织、说服别人按我的想法行动。'},
+{id:12,d:'C',rev:true,text:'流程和规范让我觉得繁琐，我更愿意随心处理。'},
+{id:13,d:'R',text:'看到能实际使用、摸得着的成果，我会很有成就感。'},
+{id:14,d:'I',rev:true,text:'比起花时间搞清楚原理，我更愿意先照着现成办法把事做完。'},
+{id:15,d:'A',text:'我常常想到别人没试过的做法。'},
+{id:16,d:'S',text:'帮助别人解决问题会让我觉得有价值。'},
+{id:17,d:'E',text:'我享受说服别人接受我的想法。'},
+{id:18,d:'C',text:'按成熟流程和规范做事让我安心。'},
+{id:19,d:'R',rev:true,text:'能不动手就不动手，我更愿意找人帮我搞定具体的操作。'},
+{id:20,d:'I',text:'我享受从数据和证据里找出规律的过程。'},
+{id:21,d:'A',text:'有创意、有记忆点的方案更能打动我。'},
+{id:22,d:'S',text:'我愿意花时间照顾团队氛围和他人感受。'},
+{id:23,d:'E',text:'带领团队拿到结果，比独自完成更让我有成就感。'},
+{id:24,d:'C',text:'我对细节和准确性比较敏感，愿意反复核对。'}
+];
+var SCALE=[[1,'很不符合'],[2,'不太符合'],[3,'一般'],[4,'比较符合'],[5,'非常符合']];
+
+var PER_PAGE=6,TOTAL_PAGES=4;
+var currentPage=0;
+var answers={};
+var toastTimer;
+var modalCallback=null;
+
+/* ── 答题草稿：每答一题就落盘，离开页面再回来能接着做 ── */
+var DRAFT_KEY='assessmentDraft';
+function saveDraft(){
+  try{
+    var n=Object.keys(answers).length;
+    if(!n){ if(typeof Store!=='undefined') Store.remove(DRAFT_KEY); return; }
+    if(typeof Store!=='undefined') Store.set(DRAFT_KEY,{answers:answers,page:currentPage,updatedAt:Date.now()});
+  }catch(e){}
+}
+function loadDraft(){
+  try{
+    var d=(typeof Store!=='undefined')?Store.get(DRAFT_KEY):null;
+    if(d&&d.answers&&Object.keys(d.answers).length){
+      answers=d.answers;
+      currentPage=(typeof d.page==='number'&&d.page>=0&&d.page<TOTAL_PAGES)?d.page:0;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function clearDraft(){try{ if(typeof Store!=='undefined') Store.remove(DRAFT_KEY); }catch(e){}}
+function answeredCount(){return Object.keys(answers).length;}
+
+/* ── 职业图景历史：每次重新测评前，把旧的那份图景（测评 + 岗位 + AI报告）存档 ── */
+var VISION_KEY='assessmentHistory';
+function readVisionHistory(){
+  try{ var h=(typeof Store!=='undefined')?Store.get(VISION_KEY):null; return Array.isArray(h)?h:[]; }catch(e){return [];}
+}
+/* 首页目标拆解数据（cos_goals_data）不在 Store 里，单独读写 */
+function readStandaloneGoals(){
+  try{ var gs=JSON.parse(localStorage.getItem('cos_goals_data')||'[]'); return Array.isArray(gs)?gs:[]; }catch(e){return [];}
+}
+function cloneJSON(v,fallback){
+  try{ return JSON.parse(JSON.stringify(v)); }catch(e){ return fallback; }
+}
+/* 一份完整的职业图景快照：测评 + AI报告 + 岗位详情 + 首页阶段任务 + 拆解缓存 */
+function buildVisionSnapshot(){
+  var cur=Store.get('assessment');
+  if(!cur||!cur.code)return null;
+  var goals=Store.get('careerGoal')||[];
+  var goalSnap=goals.map(function(g){
+    if(g&&typeof g==='object')return cloneJSON(g,{});
+    return {name:String(g||'')};
+  });
+  return {
+    id:'vew-'+Date.now(),at:Date.now(),
+    code:cur.code,answers:cloneJSON(cur.answers||{},{}),scores:cloneJSON(cur.scores||{},{}),
+    strength:cloneJSON(cur.strength||null,null),
+    aiReport:cloneJSON(cur.aiReport||null,null),aiReportAt:cur.aiReportAt||null,
+    assessment:cloneJSON(cur,{}),
+    goals:goalSnap,
+    goalData:cloneJSON(readStandaloneGoals(),[]),
+    goalPool:cloneJSON(Store.get('goalPool')||null,null)
+  };
+}
+function sameVision(a,b){
+  return !!a&&!!b&&a.code===b.code&&
+    JSON.stringify(a.answers||{})===JSON.stringify(b.answers||{})&&
+    JSON.stringify(a.goals||[])===JSON.stringify(b.goals||[])&&
+    JSON.stringify(a.goalData||[])===JSON.stringify(b.goalData||[])&&
+    JSON.stringify(a.aiReport||null)===JSON.stringify(b.aiReport||null);
+}
+function clearCurrentVision(){
+  Store.set('careerGoal',[]);
+  try{Store.remove('goalPool');}catch(e){}
+  try{localStorage.setItem('cos_goals_data','[]');}catch(e){}
+}
+/* 重新测评：先把上一份完整图景存档，再清空当前图景，等用户在新图景里重新挑 */
+function archiveCurrentVision(){
+  try{
+    var snapshot=buildVisionSnapshot();
+    if(!snapshot)return 0;                    /* 第一次测评：没有旧图景要存 */
+    var hist=readVisionHistory();
+    if(!hist.some(function(v){return sameVision(v,snapshot);})){
+      hist.unshift(snapshot);
+      if(hist.length>12)hist=hist.slice(0,12);
+      Store.set(VISION_KEY,hist);
+    }
+    var goalCount=snapshot.goals.length||snapshot.goalData.length;
+    clearCurrentVision();
+    return goalCount;
+  }catch(e){return 0;}
+}
+
+var DIM_INFO={R:{name:'实际型',desc:'喜欢动手、实操、工具、技术',emoji:'🔧',color:'var(--primary-50)',cc:'var(--primary)'},I:{name:'研究型',desc:'喜欢分析、探索、研究、找规律',emoji:'🔬',color:'var(--indigo-light)',cc:'var(--indigo)'},A:{name:'艺术型',desc:'喜欢创意、表达、设计、创造',emoji:'🎨',color:'var(--violet-light)',cc:'var(--violet)'},S:{name:'社会型',desc:'喜欢沟通、帮助、服务、教育',emoji:'🤝',color:'var(--sky-light)',cc:'var(--sky)'},E:{name:'企业型',desc:'喜欢影响、组织、说服、管理',emoji:'🚀',color:'var(--accent-light)',cc:'#B45309'},C:{name:'传统型',desc:'喜欢规则、流程、细节、秩序',emoji:'📋',color:'var(--rose-light)',cc:'var(--rose)'}};
+
+var DIM_PROFILE={R:'你偏好实操与行动，善于把想法落地为看得见的成果',I:'你偏好思考与分析，享受拆解问题、探索未知的过程',A:'你偏好创造与表达，渴望打破常规、留下独特印记',S:'你偏好连接与助人，在倾听和支持中找到自我价值',E:'你偏好影响与推动，善于组织统筹、带领团队拿结果',C:'你偏好秩序与规范，让复杂的事情井井有条、稳妥运转'};
+
+
+function showToast(m){var t=document.getElementById('toast');clearTimeout(toastTimer);t.textContent=m;t.classList.add('show');toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');}
+
+function showModal(title,desc,onConfirm){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-desc').textContent=desc;
+  modalCallback=onConfirm;
+  var o=document.getElementById('modal-overlay');
+  o.style.display='flex';
+  requestAnimationFrame(function(){o.classList.add('show');});
+}
+function closeModal(){
+  var o=document.getElementById('modal-overlay');
+  o.classList.remove('show');
+  setTimeout(function(){o.style.display='none';},250);
+}
+function confirmModal(){
+  if(modalCallback)modalCallback();
+  closeModal();
+}
+
+function startQuiz(){currentPage=0;document.getElementById('progress-wrap').style.display='';var nb=document.getElementById('nav-back');nb.style.visibility='visible';nb.removeAttribute('tabindex');renderPage();showScreen('screen-question');saveDraft();}
+/* 继续上次没做完的测评 */
+function resumeQuiz(){
+  document.getElementById('progress-wrap').style.display='';
+  var nb=document.getElementById('nav-back');nb.style.visibility='visible';nb.removeAttribute('tabindex');
+  renderPage();showScreen('screen-question');
+  window.scrollTo({top:0});
+}
+
+function renderPage(){
+var start=currentPage*PER_PAGE,end=Math.min(start+PER_PAGE,QS.length);
+document.getElementById('nav-step').textContent='第'+(currentPage+1)+'页/共'+TOTAL_PAGES+'页';
+document.getElementById('progress-fill').style.width=(currentPage/TOTAL_PAGES*100)+'%';
+document.getElementById('btn-prev').disabled=currentPage===0;
+var allAnswered=true;
+for(var i=start;i<end;i++){if(answers[QS[i].id]===undefined){allAnswered=false;break;}}
+document.getElementById('btn-next').disabled=!allAnswered;
+document.getElementById('btn-next-text').textContent=currentPage===TOTAL_PAGES-1?'查看结果':'下一页';
+
+var dots='<div class="page-indicator">';
+for(var p=0;p<TOTAL_PAGES;p++){
+var cls='page-dot';if(p===currentPage)cls+=' active';else if(p<currentPage)cls+=' done';
+dots+='<div class="'+cls+'"></div>';}
+dots+='<span class="page-info">'+(currentPage+1)+' / '+TOTAL_PAGES+'</span></div>';
+
+var cards='';
+for(var i=start;i<end;i++){
+var q=QS[i];
+cards+='<div class="q-card" data-qid="'+q.id+'"><div class="q-header"><div class="q-num">'+q.id+'</div><div class="q-text" id="q-text-'+q.id+'">'+q.text+'</div></div>';
+cards+='<div class="likert-row" role="radiogroup" aria-labelledby="q-text-'+q.id+'">';
+SCALE.forEach(function(sc){
+var sel=(answers[q.id]===sc[0])?' sel':'';
+var checked=(answers[q.id]===sc[0])?'true':'false';
+cards+='<button class="likert-btn'+sel+'" role="radio" aria-checked="'+checked+'" data-score="'+sc[0]+'" onclick="pick('+q.id+','+sc[0]+')" aria-label="'+sc[1]+'"><span class="lk-num">'+sc[0]+'</span><span class="lk-lb">'+sc[1]+'</span></button>';
+});
+cards+='</div></div>';
+}
+document.getElementById('question-area').innerHTML=dots+cards;
+}
+
+function pick(qid,score){
+  answers[qid]=score;
+  saveDraft();
+  var card=document.querySelector('.q-card[data-qid="'+qid+'"]');
+  if(card){
+    card.querySelectorAll('.likert-btn').forEach(function(btn){
+      btn.classList.remove('sel');
+      btn.setAttribute('aria-checked','false');
+    });
+    var sel=card.querySelector('.likert-btn[data-score="'+score+'"]');
+    if(sel){
+      sel.classList.add('sel');
+      sel.setAttribute('aria-checked','true');
+    }
+  }
+  var start=currentPage*PER_PAGE,end=Math.min(start+PER_PAGE,QS.length);
+  var allAnswered=true;
+  for(var i=start;i<end;i++){if(answers[QS[i].id]===undefined){allAnswered=false;break;}}
+  document.getElementById('btn-next').disabled=!allAnswered;
+}
+
+function nextPage(){
+if(currentPage<TOTAL_PAGES-1){currentPage++;saveDraft();renderPage();window.scrollTo({top:0,behavior:'smooth'});}
+else{showResult(true);}
+}
+function prevPage(){if(currentPage>0){currentPage--;saveDraft();renderPage();window.scrollTo({top:0,behavior:'smooth'});}}
+function goBack(){
+  var a=document.querySelector('.screen.active');
+  if(a.id==='screen-question'){
+    saveDraft();
+    showModal('确认退出','已回答的题目会保留，你可以随时继续测评。确认退出？',function(){
+      goExplore();
+    });
+  }else{
+    goExplore();
+  }
+}
+/* 返回探索页底部职业测评入口 */
+function goExplore(){
+  if(typeof Router!=='undefined'){Router.go('index.html?tab=explore');}
+  else{window.location.href='index.html?tab=explore';}
+}
+function backToWelcome(){
+  document.getElementById('progress-wrap').style.display='none';
+  document.getElementById('nav-step').textContent='';
+  document.getElementById('nav-title').textContent='职业测评';
+  var nb=document.getElementById('nav-back');nb.style.visibility='visible';nb.removeAttribute('tabindex');
+  showScreen('screen-welcome');
+}
+
+/* ═══════════ 量表计分（24 题 · 五点李克特 · 含反向题） ═══════════
+   每维 4 题（3 正向 + 1 反向），单题 1~5，反向题按 6-score 计分
+   维度原始分 4~20 → 换算为 0~100 的「倾向强度」 */
+var DIMS=['R','I','A','S','E','C'];
+function computeResult(){
+  var raw={R:0,I:0,A:0,S:0,E:0,C:0};
+  var pos={R:[],I:[],A:[],S:[],E:[],C:[]};
+  var rev={R:null,I:null,A:null,S:null,E:null,C:null};
+  QS.forEach(function(q){
+    var a=answers[q.id];
+    if(a===undefined||a===null)return;
+    var v=q.rev?(6-a):a;
+    raw[q.d]+=v;
+    if(q.rev)rev[q.d]=v;else pos[q.d].push(v);
+  });
+  var strength={};
+  DIMS.forEach(function(d){strength[d]=Math.round((raw[d]-4)/16*100);});
+  var order=DIMS.slice().sort(function(a,b){
+    if(strength[b]!==strength[a])return strength[b]-strength[a];
+    return DIMS.indexOf(a)-DIMS.indexOf(b);   /* 同分按 R I A S E C 稳定排序 */
+  });
+  var code=order[0]+order[1];
+  if(strength[order[2]]>=50)code+=order[2];   /* 第三维必须高于中性线才纳入代码 */
+
+  /* 作答一致性：同一维正向题均分与反向题得分差距过大 → 前后矛盾 */
+  var consistent=true;
+  DIMS.forEach(function(d){
+    var arr=pos[d];if(!arr.length||rev[d]===null)return;
+    var mean=arr.reduce(function(s,v){return s+v;},0)/arr.length;
+    if(Math.abs(mean-rev[d])>1.5)consistent=false;
+  });
+
+  var diff=strength[order[0]]-strength[order[5]];
+  var level=diff>=30?'clear':(diff>=15?'mid':'flat');
+  return {raw:raw,strength:strength,order:order,code:code,consistent:consistent,diff:diff,level:level};
+}
+var LEVEL_TXT={clear:'分布清晰：你的兴趣集中，方向感明确',mid:'分布适中：有兴趣重心，也有一定的可塑性',flat:'分布较分散：兴趣面广，更适合先做多方向探索'};
+
+/* ═══════════ 规则候选岗位池 ═══════════
+   规则层只做「初筛」：按六维倾向强度加权 + 专业关键词微调，给出候选供你挑选
+   真正带匹配度、理由、路径的深度分析在「AI 深度分析」页 */
+var CAREER_POOL=[
+{name:'产品运维工程师',dims:{R:.8,I:.4,C:.3},top:'R'},
+{name:'嵌入式开发工程师',dims:{R:.8,I:.5,C:.2},top:'R'},
+{name:'测试开发工程师',dims:{R:.6,I:.6,C:.4},top:'R'},
+{name:'实施工程师',dims:{R:.7,S:.3,C:.4},top:'R'},
+{name:'硬件工程师',dims:{R:.8,I:.4,C:.2},top:'R'},
+{name:'智能制造工程师',dims:{R:.7,C:.4,I:.2},top:'R'},
+{name:'数据分析师',dims:{I:.8,C:.4,R:.2},top:'I'},
+{name:'算法工程师',dims:{I:.9,R:.3,C:.1},top:'I'},
+{name:'产品策略分析师',dims:{I:.7,E:.4,C:.2},top:'I'},
+{name:'用户研究员',dims:{I:.7,S:.5,C:.2},top:'I'},
+{name:'市场分析师',dims:{I:.6,E:.4,C:.3},top:'I'},
+{name:'科研 / 实验研究员',dims:{I:.9,C:.3},top:'I'},
+{name:'UI/UX 设计师',dims:{A:.8,I:.4,S:.3},top:'A'},
+{name:'交互设计师',dims:{A:.7,I:.5,S:.2},top:'A'},
+{name:'内容策划 / 文案',dims:{A:.8,S:.3,I:.2},top:'A'},
+{name:'新媒体运营',dims:{A:.5,E:.5,S:.3},top:'A'},
+{name:'品牌视觉设计师',dims:{A:.8,R:.2,C:.2},top:'A'},
+{name:'视频编导',dims:{A:.7,E:.3,S:.3},top:'A'},
+{name:'HRBP（人力资源业务伙伴）',dims:{S:.7,E:.4,C:.3},top:'S'},
+{name:'课程设计 / 教育培训',dims:{S:.8,A:.3,I:.2},top:'S'},
+{name:'用户运营',dims:{S:.6,E:.4,I:.2},top:'S'},
+{name:'咨询顾问',dims:{I:.6,S:.6,E:.5},top:'S'},
+{name:'心理咨询师',dims:{S:.9,I:.3},top:'S'},
+{name:'公益项目专员',dims:{S:.8,E:.3,C:.2},top:'S'},
+{name:'产品经理',dims:{E:.7,I:.5,S:.3},top:'E'},
+{name:'增长运营',dims:{E:.6,I:.5,A:.3},top:'E'},
+{name:'项目管理（PM）',dims:{E:.7,C:.6,S:.2},top:'E'},
+{name:'商务 / 销售',dims:{E:.8,S:.4},top:'E'},
+{name:'创业方向',dims:{E:.8,I:.4,A:.3},top:'E'},
+{name:'公关 / 市场推广',dims:{E:.7,A:.4,S:.3},top:'E'},
+{name:'财务分析师',dims:{C:.8,I:.4},top:'C'},
+{name:'合规 / 法务专员',dims:{C:.8,I:.3,E:.2},top:'C'},
+{name:'行政 / 流程专员',dims:{C:.9,S:.3},top:'C'},
+{name:'供应链 / 计划专员',dims:{C:.8,R:.3,E:.2},top:'C'},
+{name:'审计',dims:{C:.8,I:.3},top:'C'},
+{name:'信息 / 档案管理',dims:{C:.8,I:.3,S:.2},top:'C'}
+];
+/* 专业 → 主维度（只做轻微加权，用于把候选往你所在专业方向靠） */
+function majorPrimaryDim(major){
+  if(!major)return null;
+  if(/计算机|软件|信息|电子|通信|自动化|机械|电气|人工智能|数据/.test(major))return 'RI';
+  if(/设计|美术|视觉|广告|新闻|传播|媒体|汉语言|文学|影视/.test(major))return 'AS';
+  if(/管理|工商|经济|金融|会计|营销|商务/.test(major))return 'EC';
+  if(/心理|教育|社会|社工|人力资源/.test(major))return 'SI';
+  return null;
+}
+function recommendJobs(res,limit){
+  var major='';
+  try{var p=JSON.parse(localStorage.getItem('cos_profile_data')||'{}');major=p.major||'';}catch(e){}
+  var md=majorPrimaryDim(major);
+  var scored=CAREER_POOL.map(function(job){
+    var s=0;
+    for(var d in job.dims){s+=job.dims[d]*res.strength[d];}
+    if(md&&md.indexOf(job.top)>-1&&res.strength[job.top]>=50)s+=8;   /* 专业方向匹配的小加权 */
+    return {name:job.name,top:job.top,dimName:DIM_INFO[job.top].name,score:s};
+  }).sort(function(a,b){return b.score-a.score;});
+  /* 主推层尽量覆盖 code 里的不同维度，避免 3 个主推全是同一维 */
+  var picked=[],used={};
+  var codeDims=res.code.split('');
+  codeDims.forEach(function(d){
+    if(picked.length>=3)return;
+    var best=null;
+    scored.forEach(function(x){if(!best&&x.top===d&&picked.indexOf(x)===-1)best=x;});
+    if(best){picked.push(best);used[d]=1;}
+  });
+  scored.forEach(function(x){
+    if(picked.length>=3)return;
+    if(picked.indexOf(x)===-1)picked.push(x);
+  });
+  var fill=scored.filter(function(x){return picked.indexOf(x)===-1;});
+  while(picked.length<limit&&fill.length){picked.push(fill.shift());}
+  return picked.slice(0,limit);
+}
+
+function showResult(isNewRun){
+document.getElementById('progress-fill').style.width='100%';
+document.getElementById('nav-step').textContent='';document.getElementById('nav-title').textContent='测评结果';
+
+var res=computeResult();
+var code=res.code;
+var codeNames=code.split('').map(function(d){return DIM_INFO[d].name;}).join(' + ');
+
+var body=document.getElementById('result-body');
+var h='<div class="result-hero"><div class="result-code" style="font-size:calc(32px * var(--cos-fs,1));font-weight:800;letter-spacing:.04em;margin-bottom:6px">'+code+'</div><div class="result-code-sub">'+'（'+codeNames+'）</div>';
+h+='<div class="result-tag">'+LEVEL_TXT[res.level]+'</div></div>';
+
+h+='<div class="result-dims-title">六维倾向强度<span>（0–100，基于 24 题五点量表计算）</span></div>';
+h+='<div class="result-dims">';
+res.order.forEach(function(d,idx){
+var pct=res.strength[d];
+var cls=idx<2?'top':idx<4?'mid':'low';
+var pctCls=idx<2?'top':idx<4?'mid':'';
+var info=DIM_INFO[d];
+h+='<div class="dim-row"><div class="dim-label">'+d+'</div><div class="dim-name">'+info.name+'</div><div class="dim-track"><div class="dim-fill '+cls+'" data-p="'+pct+'" style="width:0%"></div></div><div class="dim-pct '+pctCls+'">'+pct+'</div></div>';
+});
+h+='</div>';
+
+/* 兴趣类型解读（由测评结果生成，不是 AI 生成的内容） */
+var profileText='你的兴趣以「'+DIM_INFO[res.order[0]].name+'」为主导，同时带有明显的「'+DIM_INFO[res.order[1]].name+'」特征。'+DIM_PROFILE[res.order[0]]+'；'+DIM_PROFILE[res.order[1]]+'。';
+if(code.length>=3){
+profileText+='此外，你的「'+DIM_INFO[res.order[2]].name+'」倾向也高于中性水平——'+DIM_PROFILE[res.order[2]]+'。';
+}
+h+='<div class="result-profile"><div class="result-profile-title">✨ 兴趣类型解读<span class="src-tag calc">算法生成</span></div><div class="result-profile-text">'+profileText+'</div></div>';
+if(!res.consistent){
+h+='<div class="result-warn">⚠️ 你在个别维度上的正反向题目回答存在差异，结果仅供参考。若感觉不准，可以过段时间再测一次。</div>';
+}
+
+/* 推荐职业方向（规则初筛，不是 AI 分析） */
+var picks=recommendJobs(res,6);
+h+='<div class="result-section"><div class="result-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>推荐职业方向<span class="src-tag calc">算法初筛</span></div>';
+h+='<div class="result-section-note">按你的六维强度 + 所在专业初步筛出 6 个候选，勾选后即可作为目标岗位；想要带匹配度与理由的深度分析，点上方的「AI 深度分析」。</div>';
+picks.forEach(function(p,idx){
+var info=DIM_INFO[p.top];
+var tag=idx<3?'<span class="career-tag main">主推</span>':'<span class="career-tag">备选</span>';
+h+='<div class="career-card" data-name="'+p.name+'" tabindex="0" role="checkbox" aria-checked="false" aria-label="'+p.name+'" onclick="toggleCareer(this)" onkeydown="careerKey(event,this)"><div class="career-icon" style="background:'+info.color+';color:'+info.cc+'">'+info.emoji+'</div><div class="career-info"><div class="career-name">'+p.name+' '+tag+'</div><div class="career-dim">'+p.top+' · '+p.dimName+' 主导</div></div><div class="career-check"></div></div>';
+});
+h+='</div>';
+
+h+='<div class="result-desc">勾选你感兴趣的职业，可保存为中长期目标；推荐里没有你的目标，就点下方「我的目标不在里面，我要自己选择目标」去岗位库自选；也可以让 AI 为你深度分析每个方向</div>';
+body.innerHTML=h;
+
+  /* 真正做完一轮（不是打开旧结果）：把上一份图景存成历史，再写入新结果 */
+  var archivedJobs=0;
+  if(isNewRun!==false&&typeof Store!=='undefined') archivedJobs=archiveCurrentVision();
+  /* 保存测评结果到全局 store（保留已有的 AI 报告） */
+  if(typeof Store!=='undefined'){
+    Store.set('assessment',Object.assign({},Store.get('assessment')||{},{
+      answers:answers,scores:res.raw,strength:res.strength,code:code,
+      consistent:res.consistent,diff:res.diff,level:res.level,version:2,
+      items:buildItemScores()
+    }));
+  }
+  clearDraft();   /* 已完成，草稿不再需要 */
+
+  if(isNewRun!==false && window.CareerGrowth){
+    CareerGrowth.add({
+      type:'assessment', title:'完成职业测评', summary:'结果代码 '+code+(res.strength?('，主导维度：'+res.strength):''), source:'auto',
+      autoKey:'assessment:'+code+':'+Date.now(),
+      evidence:{page:'assessment.html',code:code}, milestone:true
+    });
+  }
+
+showScreen('screen-result');
+if(archivedJobs>0) showToast('上一份职业图景（含 '+archivedJobs+' 个岗位）已存入「历史图景」，可随时切换回来');
+
+setTimeout(function(){
+document.querySelectorAll('.dim-fill[data-p]').forEach(function(el){el.style.width=el.dataset.p+'%';});
+},200);
+}
+
+function careerKey(e,card){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCareer(card);}
+}
+
+function toggleCareer(card){
+var chk=card.querySelector('.career-check');
+chk.classList.toggle('checked');
+if(chk.classList.contains('checked')){
+  chk.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  card.setAttribute('aria-checked','true');
+}else{
+  chk.innerHTML='';
+  card.setAttribute('aria-checked','false');
+}
+}
+
+function saveSelectedCareers(){
+  var checked=document.querySelectorAll('.career-check.checked');
+  if(checked.length===0){showToast('请先勾选你感兴趣的职业');return;}
+  var names=[];
+  checked.forEach(function(chk){
+    var card=chk.closest('.career-card');
+    if(card)names.push(card.dataset.name||card.querySelector('.career-name').textContent.replace(/ 主推| 备选/g,'').trim());
+  });
+  /* 保存到全局 store：同名目标保留已有的 AI 详情，避免重新勾选后详情丢失 */
+  if(typeof Store!=='undefined'){
+    var oldGoals=Store.get('careerGoal');
+    var oldMap={};
+    (Array.isArray(oldGoals)?oldGoals:[]).forEach(function(g){
+      var n=(g&&g.name)?g.name:(typeof g==='string'?g:'');
+      if(n)oldMap[n]=g;
+    });
+    Store.set('careerGoal',names.map(function(n){
+      return oldMap[n]?Object.assign({},oldMap[n],{name:n}):{name:n};
+    }));
+  }
+  if(window.CareerGrowth){
+    CareerGrowth.add({
+      type:'goal', title:'从测评设为职业目标：'+names.join('、'),
+      summary:'共 '+names.length+' 个目标职业', source:'auto',
+      autoKey:'assessment-goals:'+names.join('|'),
+      evidence:{page:'assessment.html',names:names}, milestone:true
+    });
+  }
+  showToast('已保存 '+names.length+' 个职业目标');
+}
+
+function resetQuizConfirm(){
+  showModal('确认重新测评','重新测评完成后，你需要重新选择目标职业，职业图景会按新结果更新。现在这份图景（测评结果 + 已选岗位 + AI 报告）会在新结果生成时自动存进「历史图景」，之后可在职业图景页切换回来。确认重新测评吗？',resetQuiz);
+}
+
+function resetQuiz(){answers={};currentPage=0;clearDraft();document.getElementById('progress-wrap').style.display='none';document.getElementById('nav-step').textContent='';document.getElementById('nav-title').textContent='职业测评';var nb=document.getElementById('nav-back');nb.style.visibility='visible';nb.removeAttribute('tabindex');showScreen('screen-welcome');}
+
+function goToAiAnalysis(){
+  persistCurrentResult();
+  if(typeof Router!=='undefined'){Router.toAiAnalysis();}
+  else{window.location.href='ai-analysis.html';}
+}
+
+function goToCareerVision(){
+  persistCurrentResult();
+  if(typeof Router!=='undefined'){Router.toCareerVision();}
+  else{window.location.href='career-vision.html';}
+}
+
+function goPickGoalFromAssessment(){
+  persistCurrentResult();
+  window.location.href='index.html?tab=explore&pickGoal=1';
+}
+
+/* 逐题作答明细（反向题已折算），给 AI 分析做细粒度依据 */
+function buildItemScores(){
+  var out=[];
+  QS.forEach(function(q){
+    var a=answers[q.id];
+    if(a===undefined||a===null)return;
+    out.push({d:q.d,text:q.text,rev:q.rev?1:0,score:q.rev?(6-a):a});
+  });
+  return out;
+}
+
+/* 把当前这轮的答案与计算口径落库（新量表：原始分 + 倾向强度 + 区分度） */
+function persistCurrentResult(){
+  if(typeof Store==='undefined')return;
+  var r=computeResult();
+  Store.set('assessment',Object.assign({},Store.get('assessment')||{},{
+    answers:answers,scores:r.raw,strength:r.strength,code:r.code,
+    consistent:r.consistent,diff:r.diff,level:r.level,version:2,
+    items:buildItemScores()
+  }));
+}
+
+
+var _nb=document.getElementById('nav-back');_nb.style.visibility='visible';_nb.removeAttribute('tabindex');
+
+/* ===== 进来先看有没有没做完的草稿：有就提示继续，而不是从第 1 题重来 ===== */
+(function(){
+  var hasDraft=loadDraft();
+  if(!hasDraft)return;
+  var btn=document.querySelector('#screen-welcome .btn-primary');
+  var desc=document.querySelector('#screen-welcome .welcome-desc');
+  if(btn){
+    btn.textContent='继续上次测评（已完成 '+answeredCount()+' / '+QS.length+' 题）→';
+    btn.setAttribute('onclick','resumeQuiz()');
+  }
+  if(desc){
+    desc.innerHTML='上次的作答已经保存好了，接着做就行。基于霍兰德职业兴趣理论，通过 '+QS.length+' 道五点量表题测出你的 RIASEC 六维倾向与类型代码。';
+  }
+  var meta=document.querySelector('#screen-welcome .welcome-meta');
+  if(meta){
+    var item=document.createElement('div');
+    item.className='welcome-meta-item';
+    item.style.color='var(--primary)';
+    item.textContent='上次做到第 '+(currentPage+1)+' 页';
+    meta.appendChild(item);
+  }
+})();
+
+/* ===== 已经测评过：打开测评页直接展示结果（要重测请点结果页的「重新测评」） ===== */
+(function(){
+  var qs=window.location.search.replace('?','');
+  var wantResult=false;
+  qs.split('&').forEach(function(p){
+    var kv=p.split('=');
+    if(kv[0]==='view'&&kv[1]==='result'){wantResult=true;}
+  });
+  if(typeof Store==='undefined'||!Store.hasAssessment())return;
+  var saved=Store.get('assessment');
+  if(!saved||!saved.answers)return;
+  /* 旧版 16 题（答案是维度字母）无法用新量表重算，提示重新测一次 */
+  var isLegacy=false;
+  for(var k in saved.answers){if(typeof saved.answers[k]!=='number'){isLegacy=true;break;}}
+  if(isLegacy){
+    var tags=document.querySelector('#screen-welcome .welcome-tags');
+    if(tags){
+      var note=document.createElement('div');
+      note.className='result-warn';
+      note.style.marginTop='14px';
+      note.textContent='你之前做的是旧版 16 题测评（类型 '+(saved.code||'')+'）。新版已升级为 24 题五点量表，能算出六维倾向强度和区分度，需要重新测一次（约 4 分钟）。';
+      tags.parentNode.insertBefore(note,tags.nextSibling);
+    }
+    return;
+  }
+  answers=saved.answers;
+  showResult(false);   /* false：打开旧结果，不生成历史图景，也不覆盖 */
+})();
+</script>
+
+<script src="js/mobile-back.js"></script>
+</body>
+</html>

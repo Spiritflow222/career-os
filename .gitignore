@@ -1,0 +1,33 @@
+# 本地凭证，绝不上传
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 缓存文件
+*.cache.json
+
+# AI 额度计数（本地状态，不上传）
+ai-usage.json
+
+# 依赖目录（本项目零依赖，留着以防万一）
+node_modules/
+
+# 备份与临时文件
+*.bak
+*.log
+
+# 服务器上的留言数据（含访客联系方式，不上传）
+data/
+
+# 本地备份快照（含线上完整代码与旧配置，不上传）
+备份/
+
+# 设计文档与截图（不随仓库提供）
+文档/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
