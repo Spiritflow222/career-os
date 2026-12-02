@@ -6,7 +6,7 @@ Career OS 是一个面向大学生与求职者的「职业成长操作系统」�
 
 在线体验：https://career-os.site:8443 （演示为独立示例账号，与真实用户数据隔离）
 
-![首页](screenshots/shot-home.png)
+![Career OS](screenshots/banner.png)
 
 ## 它解决什么问题
 
@@ -25,6 +25,8 @@ Career OS 是一个面向大学生与求职者的「职业成长操作系统」�
 4. 行动：每日任务、主线进度、经历沉淀
 5. 复盘：模拟面试与 AI 反馈，回流修正图景
 
+![五步闭环](screenshots/flow.png)
+
 ## 主要功能
 
 - 职业规划图景（career-vision）：目标、路径、阶段与验证方式
@@ -36,9 +38,9 @@ Career OS 是一个面向大学生与求职者的「职业成长操作系统」�
 - 社区与经验核查（community-post）：经验卡片 + 职业真相核查
 - 桌面容器与移动端适配（desktop-shell / splash）：同一套页面双端形态
 
-![岗位详情](screenshots/shot-job.png)
+![界面一览：首页 / 岗位详情 / 真相核查](screenshots/ui-triptych.jpg)
 
-![职业真相核查](screenshots/shot-myth.png)
+以下为示例账号（虚构人设）的真实界面，数据与真实用户隔离。
 
 ## 技术栈
 
