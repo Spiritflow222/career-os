@@ -34,7 +34,7 @@
     var goals = [
         {
             id: 'goal-demo-ux',
-            title: '3 个月内做出一个可投递的 UX 作品集项目',
+            title: '3 个月内做出一个能拿出手的 UX 作品集项目',
             desc: '选一个真实场景，完整走完「发现问题—定义问题—设计方案—验证」的闭环，而不是只放效果图。',
             progress: 45,
             theme: 'teal',
@@ -178,7 +178,7 @@
                         '比起纯视觉，你更愿意先想清楚流程再动手'
                     ],
                     skills: ['用户研究与访谈', '用户旅程与流程图', 'Figma 原型', '可用性测试'],
-                    growth: '先用一个校园场景跑完整 UX 闭环，再补一个能体现产品判断的小项目，逐步往「带 PM 能力的复合型 UX」走。',
+                    growth: '先用一个校园场景跑完整 UX 闭环，再补一个能体现产品判断的小项目，逐步走到能独立跑完整项目。',
                     risk: '容易停留在视觉层，需要刻意练习问题定义和验证。'
                 },
                 {
@@ -334,7 +334,7 @@
         }
 
         set('career_os_store', {
-            user: { id: 'demo-linxiaoman', name: '林小满', email: 'demo@careeros.local', demo: true },
+            user: { id: 'demo-xiaolin', name: '小林', email: 'demo@careeros.local', demo: true },
             assessment: assessment,
             careerGoal: careerGoal,
             goalPool: null,
@@ -349,10 +349,10 @@
 
         if (!get('cos_profile_data', null)) {
             set('cos_profile_data', {
-                name: '林小满', school: '某高校', major: '工商管理', grade: '大三',
+                name: '小林', school: '江南大学', major: '工业设计', grade: '大三',
                 banner: 'default', avatar: 'letter', avatarColor: '#0F766E', avatarColor2: '#2FA37F',
-                avatarText: '林', bio: '想成为带产品判断的复合型 UX 设计师。正在用真实项目补「问题—方案—验证」的闭环。',
-                identity: 'student', company: '', city: '深圳'
+                avatarText: '小', bio: '工业设计大三，正在把课程作业做成能讲清楚的作品集项目。',
+                identity: 'student', company: '', city: '无锡'
             });
         }
         if (!get('cos_goals_data', null)) set('cos_goals_data', goals);
@@ -370,7 +370,7 @@
         if (!get('cos_portfolio_data', null)) set('cos_portfolio_data', portfolio);
         if (!get('cos_resume_data', null)) {
             set('cos_resume_data', [
-                { id: 'res-demo-1', name: '林小满_UX设计师_简历.pdf', time: NOW - 10 * DAY, size: 128000, type: 'pdf' }
+                { id: 'res-demo-1', name: '小林_UX设计师_简历.pdf', time: NOW - 10 * DAY, size: 128000, type: 'pdf' }
             ]);
         }
         if (!get('cos_skills', null)) {
@@ -385,7 +385,7 @@
         if (!get('cos_cert_data', null)) set('cos_cert_data', []);
         if (!get('cos_experiences', null)) {
             set('cos_experiences', [
-                { id: 'exp-demo-1', title: '校园媒体内容编辑', org: '校园媒体中心', period: '2025.09—至今', desc: '负责选题、采访和内容排版，练过访谈和表达。', createdAt: NOW - 30 * DAY }
+                { id: 'exp-demo-1', title: '学院公众号视觉编辑', org: '江南大学设计学院学生会', period: '2025.09—至今', desc: '负责活动海报和推文排版，练过视觉表达和跨组协作。', createdAt: NOW - 30 * DAY }
             ]);
         }
         if (!get('cos_tasks_data', null)) {
@@ -402,8 +402,8 @@
         }
         if (!get('cos_job_favs', null)) {
             set('cos_job_favs', [
-                { id: 'job-demo-1', company: '腾讯', title: 'UX设计师（实习）', location: '深圳', link: '', note: '关注体验设计岗，先看 JD 里的项目要求。', status: 'watching', createdAt: NOW - 6 * DAY },
-                { id: 'job-demo-2', company: '字节跳动', title: '产品经理（实习）', location: '深圳', link: '', note: '作为复合方向的备选，重点看行业与项目要求。', status: 'watching', createdAt: NOW - 5 * DAY }
+                { id: 'job-demo-1', company: '腾讯', title: 'UX设计师（实习）', location: '上海', link: '', note: '关注体验设计岗，先看 JD 里的项目要求。', status: 'watching', createdAt: NOW - 6 * DAY },
+                { id: 'job-demo-2', company: '字节跳动', title: '产品经理（实习）', location: '上海', link: '', note: '作为并行方向的备选，重点看行业与项目要求。', status: 'watching', createdAt: NOW - 5 * DAY }
             ]);
         }
         if (!get('cos_ai_bookmarks', null)) {
@@ -436,7 +436,7 @@
         var bar = document.createElement('div');
         bar.id = 'cosDemoBar';
         bar.style.cssText = 'position:relative;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#0F172A;color:#fff;font-size:calc(12px * var(--cos-fs,1));line-height:1.4;font-family:Inter,"Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;';
-        bar.innerHTML = '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:#5EEAD4;font-weight:700">竞赛演示</b> · 示例账号：林小满 · 数据隔离</span>' +
+        bar.innerHTML = '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:#5EEAD4;font-weight:700">演示账号</b> · 小林 · 数据隔离</span>' +
             '<span style="flex:0 0 auto;display:flex;gap:6px">' +
             '<button type="button" onclick="COSDemo.reset()" style="background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:3px 8px;font:inherit;cursor:pointer">重置</button>' +
             '<button type="button" onclick="COSDemo.exit()" style="background:#fff;border:1px solid #fff;color:#0F172A;border-radius:999px;padding:3px 8px;font:inherit;font-weight:600;cursor:pointer">退出</button>' +

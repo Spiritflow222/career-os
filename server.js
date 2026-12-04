@@ -35,7 +35,9 @@ function loadEnv() {
       });
   }
   /* 云平台（AiWorks / CloudBase / 云主机）用环境变量注入密钥时，优先用环境变量 */
-  ['ZHIHU_ACCESS_SECRET', 'ZHIPU_API_KEY', 'ZHIPU_OCR_MODEL', 'PORT', 'PDF_DAILY_LIMIT', 'ACCESS_USER', 'ACCESS_PASSCODE', 'DEMO_JUDGE_TOKEN'].forEach(function (k) {
+  ['ZHIHU_ACCESS_SECRET', 'ZHIPU_API_KEY', 'ZHIPU_OCR_MODEL', 'PORT', 'PDF_DAILY_LIMIT', 'ACCESS_USER', 'ACCESS_PASSCODE', 'DEMO_JUDGE_TOKEN',
+    'ZHIHU_OAUTH_CLIENT_ID', 'ZHIHU_OAUTH_CLIENT_SECRET', 'ZHIHU_OAUTH_AUTHORIZE_URL', 'ZHIHU_OAUTH_TOKEN_URL',
+    'ZHIHU_OAUTH_USERINFO_URL', 'ZHIHU_OAUTH_REDIRECT_URI', 'ZHIHU_OAUTH_SCOPE', 'OAUTH_SESSION_SECRET'].forEach(function (k) {
     if (process.env[k]) env[k] = String(process.env[k]).trim();
   });
   return env;
@@ -43,6 +45,9 @@ function loadEnv() {
 
 const ENV = loadEnv();
 const ACCESS_SECRET = ENV.ZHIHU_ACCESS_SECRET || '';
+/* 知乎 OAuth 登录（授权码 + PKCE）：未配置时接口返回 503，不影响邮箱/游客/演示 */
+const { createZhihuOAuth } = require('./oauth-zhihu');
+const ZHIHU_OAUTH = createZhihuOAuth(ENV);
 /* P0-2 访问门：非本机请求必须通过 HTTP Basic 认证；本机回环地址保留开发直连 */
 const ACCESS_GATE_USER = ENV.ACCESS_USER || 'career';
 const ACCESS_GATE_PASS = ENV.ACCESS_PASSCODE || '';
@@ -3618,7 +3623,24 @@ const server = http.createServer(function (req, res) {
   }
 
   if (urlObj.pathname === '/api/health') {
-    return sendJson(res, 200, { ok: true, secret_configured: !!ACCESS_SECRET, cache_entries: CACHE.size });
+    return sendJson(res, 200, { ok: true, secret_configured: !!ACCESS_SECRET, cache_entries: CACHE.size, zhihu_oauth: ZHIHU_OAUTH.configured });
+  }
+
+  /* 知乎 OAuth 登录：状态 / 跳转 / 回调 / 当前身份 / 退出（未配置时各自返回 503 或未登录） */
+  if (urlObj.pathname === '/api/oauth/zhihu/status') {
+    return ZHIHU_OAUTH.handleStatus(req, res, sendJson);
+  }
+  if (urlObj.pathname === '/api/oauth/zhihu/start') {
+    return ZHIHU_OAUTH.handleStart(req, res, urlObj);
+  }
+  if (urlObj.pathname === '/api/oauth/zhihu/callback') {
+    return ZHIHU_OAUTH.handleCallback(req, res, sendJson);
+  }
+  if (urlObj.pathname === '/api/oauth/zhihu/me') {
+    return ZHIHU_OAUTH.handleMe(req, res, sendJson);
+  }
+  if (urlObj.pathname === '/api/oauth/zhihu/logout') {
+    return ZHIHU_OAUTH.handleLogout(req, res, sendJson);
   }
 
   /* 只保护作者后台；普通页面直接公网可访 */
@@ -3631,10 +3653,7 @@ const server = http.createServer(function (req, res) {
     }
   }
 
-  /* P0-3 演示入口：本机任意进；公网仅 judge=专属口令 可进，其余一律拦 */
-  if (!isLoopbackRequest(req) && isDemoRequest(urlObj) && !isDemoJudgeAllowed(urlObj)) {
-    return denyDemo(res);
-  }
+  /* 演示入口已公开：demo=1 / mode=demo / judge=xxx 任何人可进，数据走 cosdemo:: 独立命名空间 */
 
   if (urlObj.pathname === '/api/zhihu/experiences') {
     handleExperiences(res, urlObj);

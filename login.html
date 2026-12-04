@@ -58,6 +58,21 @@ body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-se
 .login-footer{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);text-align:center}
 .btn-guest{display:block;width:100%;margin-top:10px;padding:12px 24px;background:transparent;color:var(--gray-600);border:1.5px dashed var(--gray-300);border-radius:var(--radius-md);font-size:calc(14px * var(--cos-fs,1));font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
 .btn-guest:active{background:var(--gray-100)}
+.btn-demo{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:12px 18px;border:1.5px solid var(--primary);border-radius:var(--radius-md);background:linear-gradient(180deg,#F0FDFA,#E7F6F2);font-family:inherit;cursor:pointer;transition:all .2s;box-shadow:0 6px 18px rgba(15,118,110,.10)}
+.btn-demo:active{transform:scale(.98)}
+.btn-demo .t{font-size:calc(17px * var(--cos-fs,1));font-weight:800;letter-spacing:.14em;color:var(--primary)}
+.btn-demo .s{font-size:calc(11px * var(--cos-fs,1));font-weight:500;color:#4E7F78;letter-spacing:.02em}
+.modal-mask{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .2s both}
+.modal-mask[hidden]{display:none}
+.modal-card{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(15,23,42,.28)}
+.modal-kicker{font-size:calc(11px * var(--cos-fs,1));font-weight:700;letter-spacing:.12em;color:var(--primary)}
+.modal-title{font-size:calc(18px * var(--cos-fs,1));font-weight:700;color:var(--gray-900);margin:6px 0 8px}
+.modal-text{font-size:calc(13px * var(--cos-fs,1));line-height:1.7;color:var(--gray-600)}
+.modal-text+.modal-text{margin-top:8px}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.modal-actions button{flex:1;padding:11px 0;border-radius:12px;font-family:inherit;font-size:calc(14px * var(--cos-fs,1));font-weight:600;cursor:pointer;border:none}
+.btn-cancel{background:var(--gray-100);color:var(--gray-600)}
+.btn-go{background:linear-gradient(145deg,var(--primary),var(--primary-hover));color:#fff;box-shadow:0 4px 16px rgba(15,118,110,.25)}
 .toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--gray-900);color:#fff;padding:10px 20px;border-radius:100px;font-size:calc(13px * var(--cos-fs,1));font-weight:500;z-index:99999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;width:max-content;max-width:calc(100% - 40px);white-space:normal;word-break:break-word;line-height:1.55;text-align:center;border-radius:16px;box-sizing:border-box;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -157,6 +172,10 @@ var Auth = (function () {
         <div class="login-logo"><img src="assets/logo-mark.png?v=3" alt="" width="52" height="52" style="display:block;width:52px;height:52px"></div>
         <div class="login-title">欢迎回到 Career OS</div>
         <div class="login-subtitle" id="authSubtitle">登录以保存你的职业规划数据</div>
+        <button class="btn-demo" id="demoBtn" type="button" onclick="openDemoModal()">
+            <span class="t">演示账号</span>
+            <span class="s">不用注册，直接看示例数据</span>
+        </button>
         <div class="login-tabs" role="tablist" aria-label="登录或注册">
             <button class="login-tab active" id="tabLogin" type="button" role="tab" aria-selected="true" onclick="setAuthMode('login')">登录</button>
             <button class="login-tab" id="tabRegister" type="button" role="tab" aria-selected="false" onclick="setAuthMode('register')">注册</button>
@@ -186,6 +205,18 @@ var Auth = (function () {
     </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal-mask" id="demoModal" hidden onclick="if(event.target===this)closeDemoModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+        <div class="modal-kicker">DEMO ACCOUNT</div>
+        <div class="modal-title" id="demoModalTitle">这是示例账号，不是你的数据</div>
+        <p class="modal-text">进去后看到的是「小林」这个虚构学生的账号：目标、任务、简历、成长记录都是演示数据，用来说明产品怎么用。</p>
+        <p class="modal-text">演示数据与真实账号隔离，退出演示会自动清空，不会影响你自己的记录。看完可以随时点顶部「退出」回到登录页。</p>
+        <div class="modal-actions">
+            <button class="btn-cancel" type="button" onclick="closeDemoModal()">先不用</button>
+            <button class="btn-go" type="button" onclick="enterDemoMode()">进入演示</button>
+        </div>
+    </div>
+</div>
 <script>
 function showToast(msg){
     var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
@@ -299,6 +330,23 @@ function accountHasProfile(account){
     }catch(e){return true;}
 }
 /* 游客模式：不建账号，只记一个游客会话，同样先进基础资料页 */
+/* 演示账号入口：确认后进 index.html?demo=1，数据由 demo-mode.js 写入 cosdemo:: 命名空间 */
+function openDemoModal(){
+    var m=document.getElementById('demoModal');
+    if(!m)return;
+    m.hidden=false;
+}
+function closeDemoModal(){
+    var m=document.getElementById('demoModal');
+    if(m)m.hidden=true;
+}
+function enterDemoMode(){
+    try{sessionStorage.setItem('cos_demo_session','1');}catch(e){}
+    window.location.href='index.html?demo=1';
+}
+document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')closeDemoModal();
+});
 function enterGuest(){
     if(!window.COSStorage||!COSStorage.setSession){showToast('游客模式需要通过本地服务打开');return;}
     COSStorage.setSession({mode:'guest',updatedAt:new Date().toISOString()});
@@ -350,21 +398,38 @@ function initOAuthUI(){
     }
     var badge=document.getElementById('oauthBadge');
     var btn=document.getElementById('oauthBtn');
-    if(!badge||!window.COSOAuth)return;
-    if(COSOAuth.isConfigured('zhihu')){
-        badge.textContent='已就绪';
-        if(btn)btn.title='使用知乎账号登录';
-    }else{
-        badge.textContent='待配置';
-        if(btn)btn.title='知乎 OAuth 需要等赛道开放后再配置，当前仍不可用';
-    }
+    if(!badge||!btn)return;
+    badge.textContent='检查中';
+    btn.disabled=true;
+    fetch('/api/oauth/zhihu/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(s){
+        if(s&&s.configured){
+            badge.textContent='已就绪';
+            btn.disabled=false;
+            btn.title='使用知乎账号登录';
+        }else{
+            badge.textContent='待开放';
+            btn.disabled=false;
+            btn.title='知乎登录开放后即可使用，当前可用邮箱登录或演示账号';
+        }
+    }).catch(function(){
+        badge.textContent='待开放';
+        btn.disabled=false;
+    });
 }
 function handleZhihuOAuth(){
-    if(!window.COSOAuth||!COSOAuth.isConfigured('zhihu')){
-        showToast('知乎 OAuth 需要等赛道开放后配置 App ID 和回调地址；当前仍不可用，请使用邮箱登录或注册');
-        return;
-    }
-    if(!COSOAuth.start('zhihu'))showToast('OAuth 启动失败，请检查配置');
+    var btn=document.getElementById('oauthBtn');
+    if(btn)btn.disabled=true;
+    fetch('/api/oauth/zhihu/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(s){
+        if(!s||!s.configured){
+            if(btn)btn.disabled=false;
+            showToast('知乎登录还没开放，先用邮箱登录或演示账号进去看看');
+            return;
+        }
+        window.location.href='/api/oauth/zhihu/start?next='+encodeURIComponent('index.html');
+    }).catch(function(){
+        if(btn)btn.disabled=false;
+        showToast('状态检查失败，请稍后重试');
+    });
 }
 initOAuthUI();
 /* 没有任何会话时，登录页就是起点，左上角返回无处可去，直接隐藏（避免退回已注销的状态） */

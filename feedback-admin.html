@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Career OS">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career OS · 留言后台</title>
+<style>
+:root{--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-900:#0F172A;--primary:#0F766E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter','Noto Sans SC',-apple-system,sans-serif;background:var(--gray-100);color:var(--gray-900);padding:24px 18px 60px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:calc(18px * var(--cos-fs,1));font-weight:800;margin-bottom:4px}
+.hint{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);line-height:1.7;margin-bottom:16px}
+.panel{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:calc(14px * var(--cos-fs,1));font-weight:700;margin-bottom:10px}
+input{width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:9px;font-size:calc(13px * var(--cos-fs,1));font-family:inherit;outline:none;margin-bottom:10px}
+input:focus{border-color:var(--primary)}
+.btn{padding:10px 16px;border:none;border-radius:9px;background:var(--gray-900);color:#fff;font-size:calc(13px * var(--cos-fs,1));font-weight:600;font-family:inherit;cursor:pointer}
+.btn.ghost{background:var(--gray-100);color:var(--gray-600)}
+.btn:disabled{background:var(--gray-200);color:var(--gray-400)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.count{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-500);margin-left:auto}
+.item{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:13px 14px;margin-bottom:10px}
+.item .top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.badge{font-size:calc(11px * var(--cos-fs,1));font-weight:700;padding:2px 8px;border-radius:99px;background:var(--gray-100);color:var(--gray-600)}
+.badge.bug{background:#FEF2F2;color:#B91C1C}
+.badge.idea{background:#EFF6FF;color:#1D4ED8}
+.badge.demo{background:#FFFBEB;color:#B45309}
+.no{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);font-family:ui-monospace,Menlo,monospace}
+.time{font-size:calc(11px * var(--cos-fs,1));color:var(--gray-400);margin-left:auto}
+.content{font-size:calc(13px * var(--cos-fs,1));line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--gray-900)}
+.meta{font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);line-height:1.7;margin-top:7px;word-break:break-all}
+.empty{background:#fff;border:1px dashed var(--gray-200);border-radius:12px;padding:22px;text-align:center;font-size:calc(13px * var(--cos-fs,1));color:var(--gray-500)}
+.err{color:#B91C1C}
+</style>
+<script>
+/* 全局字体大小：设置页「小/中/大」三档全局生效 */
+(function(){try{var v=parseInt(localStorage.getItem('cos_fontsize'),10);if(isNaN(v)||v<0||v>2)v=1;var z=[0.92,1,1.12][v];document.documentElement.style.setProperty('--cos-fs',String(z));}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="wrap">
+    <h1>留言后台</h1>
+    <div class="hint">这个页面不在产品里露出，只有知道地址 + 口令的人能看。口令是服务器 <code>.env</code> 里的 <code>FEEDBACK_KEY</code>。</div>
+
+    <div class="panel" id="loginPanel">
+        <h2>输入口令</h2>
+        <input id="keyInput" type="password" placeholder="FEEDBACK_KEY" autocomplete="off">
+        <button class="btn" onclick="loadList()">查看留言</button>
+        <span id="loginMsg" style="font-size:calc(12px * var(--cos-fs,1));margin-left:10px"></span>
+    </div>
+
+    <div id="listPanel" style="display:none">
+        <div class="toolbar">
+            <button class="btn ghost" onclick="loadList()">刷新</button>
+            <button class="btn ghost" onclick="copyAll()">复制全部</button>
+            <span class="count" id="countText"></span>
+        </div>
+        <div id="list"></div>
+    </div>
+</div>
+
+<script>
+var KEY = '';
+
+function loadList(){
+    var k = KEY || document.getElementById('keyInput').value.trim();
+    var msg = document.getElementById('loginMsg');
+    if(!k){ msg.className = 'err'; msg.textContent = '先填口令'; return; }
+    msg.className = ''; msg.textContent = '读取中…';
+    fetch('/api/feedback/list?key=' + encodeURIComponent(k)).then(function(r){ return r.json(); }).then(function(j){
+        if(!j || !j.ok){ msg.className = 'err'; msg.textContent = (j && j.message) || '读取失败'; return; }
+        KEY = k;
+        document.getElementById('loginPanel').style.display = 'none';
+        document.getElementById('listPanel').style.display = '';
+        render(j.items || []);
+    }).catch(function(){
+        msg.className = 'err'; msg.textContent = '连不上服务器';
+    });
+}
+
+function esc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function render(items){
+    var box = document.getElementById('list');
+    document.getElementById('countText').textContent = '共 ' + items.length + ' 条';
+    if(!items.length){
+        box.innerHTML = '<div class="empty">还没有留言。</div>';
+        return;
+    }
+    box.innerHTML = items.map(function(it){
+        var d = new Date(it.at);
+        var t = isNaN(d) ? '' : d.toLocaleString('zh-CN');
+        return '<div class="item">' +
+            '<div class="top">' +
+                '<span class="badge ' + esc(it.type) + '">' + esc(it.typeName || it.type) + '</span>' +
+                '<span class="no">#' + esc(it.no) + '</span>' +
+                '<span class="time">' + esc(t) + '</span>' +
+            '</div>' +
+            '<div class="content">' + esc(it.content) + '</div>' +
+            (it.contact ? '<div class="meta">联系方式：' + esc(it.contact) + '</div>' : '') +
+            '<div class="meta">来自 ' + esc(it.page || '-') + ' · ' + esc(it.version || '-') + ' · ' + esc(it.ua || '') + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function copyAll(){
+    fetch('/api/feedback/list?key=' + encodeURIComponent(KEY)).then(function(r){ return r.json(); }).then(function(j){
+        if(!j || !j.ok) return;
+        var text = (j.items||[]).map(function(it){
+            return '#' + it.no + ' [' + (it.typeName||it.type) + '] ' + new Date(it.at).toLocaleString('zh-CN') + '\n' + it.content + (it.contact ? ('\n联系方式：' + it.contact) : '');
+        }).join('\n\n');
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('已复制 ' + (j.items||[]).length + ' 条到剪贴板');
+    });
+}
+
+document.getElementById('keyInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') loadList();
+});
+</script>
+<script src="js/mobile-back.js"></script>
+</body>
+</html>
+

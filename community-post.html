@@ -187,7 +187,7 @@ function getProfile(){
     var v=JSON.parse(localStorage.getItem('cos_profile_data'));
     if(v && v.name) return v;
   }catch(e){}
-  return { name:'林小满', school:'某高校', major:'工商管理', grade:'大三' };
+  return { name:'陈默', school:'华中科技大学', major:'社会学', grade:'大三' };
 }
 function showToast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); }, 2200); }
 

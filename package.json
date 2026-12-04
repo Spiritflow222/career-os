@@ -1,24 +1,15 @@
 {
   "name": "career-os",
   "version": "1.0.0",
-  "description": "Career OS · 面向大学生与求职者的职业成长操作系统（知乎黑客松 S3 参赛作品）",
+  "description": "Career OS · 知乎黑客松 S3 参赛作品",
   "main": "server.js",
   "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js"
   },
-  "keywords": [
-    "career",
-    "career-planning",
-    "job-search",
-    "ai",
-    "knowledge",
-    "pwa"
-  ],
+  "keywords": [],
   "author": "",
-  "license": "MIT",
-  "engines": {
-    "node": ">=16"
-  },
+  "license": "ISC",
   "dependencies": {
     "mammoth": "^1.13.0",
     "pdf-parse": "^1.1.1"

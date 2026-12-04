@@ -1877,7 +1877,7 @@ var Auth = (function () {
         <div class="mem-editor">
             <div class="mem-editor-title" id="memEditorTitle">添加记忆</div>
             <div class="mem-editor-desc">写一条你希望 AI 长期记住的信息，比如专业、目标、技能、项目经历或沟通偏好。</div>
-            <textarea class="mem-editor-input" id="memEditorInput" maxlength="200" placeholder="例如：我是某高校工商管理专业大三学生，目标岗位是数据分析。" oninput="updateMemoryEditorCount()"></textarea>
+            <textarea class="mem-editor-input" id="memEditorInput" maxlength="200" placeholder="例如：我是某某大学工业设计专业大三学生，目标岗位是 UX 设计师。" oninput="updateMemoryEditorCount()"></textarea>
             <div class="mem-editor-count" id="memEditorCount">0 / 200</div>
             <div class="mem-editor-btns">
                 <button class="mem-editor-btn cancel" onclick="closeMemoryEditor()">取消</button>
@@ -1986,7 +1986,7 @@ const DEEP_SCRIPT = {
 
 **1. 开头缺一句定位**
 现在：直接从教育背景开始
-改成：「某高校 · 工商管理 · 目标岗位：数据分析」
+改成：「江南大学 · 工业设计 · 目标岗位：UX 设计师」
 理由：HR 要在第一行判断你和这个岗位有没有关系。
 
 **2. 项目只有动作，没有结果**

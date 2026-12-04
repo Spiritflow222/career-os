@@ -719,14 +719,14 @@ var Auth = (function () {
             </button>
         </div>
 
-        <!-- ─── 竞赛演示入口（低调，需口令） ─── -->
+        <!-- ─── 演示账号入口（公开，无需口令） ─── -->
         <div class="accordion" style="opacity:.78">
             <button class="accordion-header" onclick="openJudgeDemo()">
                 <div class="accordion-icon" style="background:var(--gray-100);color:var(--gray-500)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg>
                 </div>
-                <span class="accordion-title">竞赛演示</span>
-                <span style="font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-left:auto;margin-right:6px">需口令 · 评委/自用</span>
+                <span class="accordion-title">演示账号</span>
+                <span style="font-size:calc(12px * var(--cos-fs,1));color:var(--gray-400);margin-left:auto;margin-right:6px">示例数据 · 随时退出</span>
                 <svg class="nav-item-arrow" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>
         </div>
@@ -784,13 +784,12 @@ function showToast(m){
     toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-/* ── 竞赛演示入口：口令只放进 URL，不写进页面 ── */
+/* ── 演示账号入口：公开，无需口令；数据走 cosdemo:: 独立命名空间 ── */
 function openJudgeDemo(){
-    var code = window.prompt('输入竞赛演示口令（由作者提供）：\n本机调试可直接打开 index.html?demo=1');
-    if (code === null) return;
-    code = String(code).trim();
-    if (!code) return;
-    location.href = 'index.html?judge=' + encodeURIComponent(code);
+    var ok = window.confirm('演示账号是一个虚构学生「小林」的示例数据，用来展示产品怎么用。\n\n演示数据与你的真实记录隔离，退出演示会自动清空。\n\n进入演示？');
+    if (!ok) return;
+    try { sessionStorage.setItem('cos_demo_session', '1'); } catch (e) {}
+    location.href = 'index.html?demo=1';
 }
 
 /* ── Accordion ── */

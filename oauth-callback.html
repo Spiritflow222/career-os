@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>正在登录 · Career OS</title>
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=3">
+<style>
+:root{--primary:#0F766E;--primary-50:#F0FDFA;--primary-100:#CCFBF1;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-400:#94A3B8;--gray-500:#64748B;--gray-900:#0F172A}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--gray-50);color:var(--gray-900);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:360px;background:#fff;border:1px solid var(--gray-200);border-radius:20px;padding:28px 22px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.06)}
+.logo{width:56px;height:56px;border-radius:16px;background:#fff;border:1px solid var(--primary-100);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(15,118,110,.16)}
+.logo img{width:44px;height:44px;display:block}
+h1{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+p{font-size:13px;line-height:1.7;color:var(--gray-500)}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--primary-100);border-top-color:var(--primary);margin:18px auto 0;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.actions{margin-top:18px;display:none;gap:10px}
+.actions.show{display:flex}
+.actions button{flex:1;padding:11px 0;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn-main{background:var(--primary);color:#fff}
+.btn-sub{background:var(--gray-100);color:var(--gray-500)}
+.tip{margin-top:14px;font-size:12px;color:var(--gray-400);word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="logo"><img src="assets/logo-mark.png?v=3" alt="Career OS"></div>
+    <h1 id="ttl">正在用知乎账号登录</h1>
+    <p id="msg">正在读取授权结果，请稍等…</p>
+    <div class="spinner" id="spin"></div>
+    <div class="actions" id="actions">
+        <button class="btn-sub" type="button" onclick="location.href='login.html'">回登录页</button>
+        <button class="btn-main" type="button" onclick="location.href='index.html?demo=1'">看演示账号</button>
+    </div>
+    <div class="tip" id="tip"></div>
+</div>
+<script src="js/storage-scope.js"></script>
+<script>
+(function(){
+    var params = new URLSearchParams(location.search);
+    var status = params.get('status') || '';
+    var reason = params.get('reason') || '';
+    var detail = params.get('detail') || '';
+    var ttl = document.getElementById('ttl');
+    var msg = document.getElementById('msg');
+    var spin = document.getElementById('spin');
+    var actions = document.getElementById('actions');
+    var tip = document.getElementById('tip');
+
+    function fail(text, extra){
+        ttl.textContent = '没能完成知乎登录';
+        msg.textContent = text;
+        spin.style.display = 'none';
+        actions.classList.add('show');
+        tip.textContent = extra || '';
+    }
+
+    if (status === 'fail' || status === '') {
+        if (status === 'fail') {
+            fail(reason === 'denied' ? '你在知乎那边取消了授权，重新点一次就好。' : '授权没走完，可以再试一次，或先用演示账号看产品。', detail);
+            return;
+        }
+    }
+
+    if (!window.COSStorage) {
+        fail('浏览器本地存储不可用，换一个浏览器或关掉隐私模式再试。');
+        return;
+    }
+
+    fetch('/api/oauth/zhihu/me', { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (me) {
+            if (!me || !me.logged_in) {
+                fail('登录状态已过期，回登录页重新点一次「知乎账号登录」。');
+                return;
+            }
+            var accountId = String(me.account_id || ('zh_' + me.id));
+            var account = {
+                id: accountId,
+                email: String(me.id) + '@zhihu.oauth.local',
+                name: me.name || '知乎用户',
+                provider: 'zhihu',
+                avatar: me.avatar || '',
+                createdAt: new Date().toISOString()
+            };
+
+            var list = window.COSStorage.getAccounts();
+            if (!Array.isArray(list)) list = [];
+            var found = false;
+            for (var i = 0; i < list.length; i++) {
+                if (list[i] && list[i].id === accountId) { list[i] = Object.assign({}, list[i], account); found = true; break; }
+            }
+            if (!found) list.push(account);
+            window.COSStorage.setAccounts(list);
+
+            window.COSStorage.setSession({
+                mode: 'account',
+                userId: accountId,
+                email: account.email,
+                name: account.name,
+                provider: 'zhihu',
+                updatedAt: new Date().toISOString()
+            });
+
+            /* 初始化这个账号的本地数据槽，字段与邮箱账号保持一致 */
+            var prefix = 'user:' + accountId + '::';
+            var storeKey = prefix + 'career_os_store';
+            var defaults = { user: null, assessment: null, careerGoal: null, timeline: null, dailyTasks: null, portfolio: null };
+            var data = null;
+            try { var raw = window.COSStorage.globalGetItem(storeKey); data = raw ? JSON.parse(raw) : null; } catch (e) {}
+            if (!data || typeof data !== 'object') data = defaults;
+            for (var k in defaults) { if (data[k] === undefined) data[k] = defaults[k]; }
+            data.user = { id: account.id, name: account.name, email: account.email, provider: 'zhihu', avatar: account.avatar };
+            window.COSStorage.globalSetItem(storeKey, JSON.stringify(data));
+
+            try { sessionStorage.removeItem('cos_demo_session'); } catch (e) {}
+
+            var hasProfile = false;
+            try {
+                var praw = window.COSStorage.globalGetItem(prefix + 'cos_profile_data');
+                var p = praw ? JSON.parse(praw) : null;
+                hasProfile = !!(p && p.profileCompletedAt);
+            } catch (e) { hasProfile = false; }
+
+            ttl.textContent = '已登录，欢迎回来';
+            msg.textContent = '知乎账号：' + account.name + '，正在进入你的工作台…';
+            spin.style.display = 'none';
+            setTimeout(function () {
+                location.replace(hasProfile ? 'index.html' : 'onboarding-profile.html?from=oauth');
+            }, 600);
+        })
+        .catch(function () {
+            fail('网络不给力，没能确认登录状态。', '可以回登录页重试，或直接用演示账号体验。');
+        });
+})();
+</script>
+</body>
+</html>

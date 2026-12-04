@@ -987,7 +987,7 @@ window.CareerCompanyData = {
           verifiedAt: '2026-11-21',
           sourceLabel: '顺丰 · 校园招聘',
           sourceUrl: 'https://campus.sf-express.com/',
-          note: '校招页显示 155 条职位；工作地点含深圳，线下行程含本地高校。'
+          note: '校招页显示 155 条职位；工作地点含深圳，线下行程含深圳大学。'
         },
         {
           title: '产品经理（顺丰同城科技）',

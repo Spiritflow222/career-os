@@ -7,7 +7,7 @@
     var SESSION_KEY = 'cos_session_v1';
     var DEMO_FLAG = 'cos_demo_session';
     /* 说明页 / 合规页免登录可读：隐私政策、关于、帮助与客服（备案审核与外部查看都需要匿名访问） */
-    var OPEN_PAGES = { 'login.html': 1, 'privacy.html': 1, 'about.html': 1, 'help.html': 1 };
+    var OPEN_PAGES = { 'login.html': 1, 'privacy.html': 1, 'about.html': 1, 'help.html': 1, 'oauth-callback.html': 1 };
 
     function pageFile() {
         var p = location.pathname || '';
